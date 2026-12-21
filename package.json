@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "build:extension": "tsc --noEmit && vite build -c vite.extension.config.ts",
+    "package:extension": "npm run build:extension && cd dist-extension && zip -qr ../multiplication-table-extension.zip ."
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.0",

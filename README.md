@@ -10,7 +10,9 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | --- | --- |
 | `index.html` | Page markup: title, board container, equation line |
 | `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
-| `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme |
+| `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme; lists the files Tailwind scans |
+| `extension/` | Chrome extension: `popup.html` (the table at 400 px) and `public/manifest.json` |
+| `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
@@ -36,3 +38,14 @@ Node.js 22.12.0 or newer.
 ## Deploy
 
 In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once. Every push to `main` then publishes the page at `https://idangib.github.io/multiplication-table/`.
+
+## Chrome extension
+
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 560 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions.
+
+```bash
+npm run build:extension     # builds dist-extension/
+npm run package:extension   # also zips it to multiplication-table-extension.zip for the Chrome Web Store
+```
+
+To try it: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `dist-extension/`. To publish, upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. Raise `version` in `extension/public/manifest.json` for each new upload.

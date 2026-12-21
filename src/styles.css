@@ -1,4 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Only these files hold classes (main.ts builds some at runtime), so both builds generate the same, minimal CSS. */
+@source "../index.html";
+@source "../extension/popup.html";
+@source "./main.ts";
 
 @plugin "daisyui" {
   themes: false;

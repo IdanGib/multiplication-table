@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="igtimetable" class="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<head>
+  <meta charset="UTF-8" />
+  <title>לוח הכפל</title>
+</head>
+<body class="w-[400px] bg-base-100 font-sans text-base-content">
+  <main class="@container w-full">
+    <div class="flex flex-col px-[2cqw] py-[4cqw]">
+      <header class="mb-[4cqw] grid h-[10cqw] max-h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[2cqw]">
+        <h1 class="col-start-2 row-start-1 whitespace-nowrap text-[min(7.5cqw,2.25rem)] leading-none font-bold">לוח הכפל</h1>
+      </header>
+      <section class="card border border-base-300 bg-base-200 rounded-[min(4cqw,1rem)] p-[2cqw] shadow-xl shadow-primary/5" aria-label="לוח הכפל">
+        <div>
+          <div id="board-controls" dir="ltr" class="grid w-full grid-cols-11 gap-[max(0px,calc(2.2cqw-6px))]" role="group" aria-label="בחירת טור ושורה מ־1 עד 10"></div>
+        </div>
+        <div class="min-w-0">
+          <div dir="ltr" class="mt-[4cqw] grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] min-h-[min(20cqw,4.5rem)] items-center rounded-[min(3cqw,0.75rem)] bg-base-100 px-[2cqw] py-2">
+            <div id="equation-content" dir="ltr" class="col-start-2 row-start-1 grid grid-cols-[2ch_1em_2ch_1em_3ch] min-w-0 w-full items-center justify-center whitespace-nowrap text-center text-[min(8cqw,3rem)] leading-none font-bold tabular-nums" role="status" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="../src/main.ts"></script>
+</body>
+</html>

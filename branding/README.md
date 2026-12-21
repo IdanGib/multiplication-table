@@ -24,7 +24,7 @@ The icon is a small version of the app's own board: a blue top row, a violet lef
 - `icons/icon-16/32/48/128.png`. The 128 px icon is 96 px of artwork plus 16 px of transparent padding, as the Chrome Web Store asks.
 - `store/`: the store icon (128), the small promo tile (440×280), the marquee (1400×560) and four screenshots (1280×800).
 
-Add to the extension's `manifest.json`:
+The extension in `extension/` already uses these icons (the build copies them in). Its `manifest.json` references them like this:
 
 ```json
 "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
