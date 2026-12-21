@@ -13,7 +13,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `index.html` | Page markup: title, board container, equation line |
 | `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
 | `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme; lists the files Tailwind scans |
-| `extension/` | Chrome extension: `popup.html` (the table at 400 px), `popup.ts` (window-grow and opening animation) and `public/manifest.json` |
+| `extension/` | Chrome extension: `popup.html` (the table at 400 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
@@ -46,7 +46,7 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Chrome extension
 
-A Manifest V3 extension whose toolbar button opens the same table in a 400 × 560 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the opening: the page starts at 64 px and grows to full size in 0.26 s, and Chrome resizes the popup window to follow, so the window grows out of the toolbar icon; then the title, card, a diagonal ripple of cells from the × corner and the equation come in. Reduced motion opens it at full size at once.
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 560 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the title, the card, a diagonal ripple of cells from the × corner, then the equation and hint. Reduced motion shows it at once.
 
 ```bash
 npm run build:extension     # builds dist-extension/
