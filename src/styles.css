@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* The multiplication table's light theme, as on idangib.github.io/multiplication-app.html. */
+@plugin "daisyui/theme" {
+  name: "igtimetable";
+  color-scheme: light;
+  --color-base-100: #edf2fa;
+  --color-base-200: #ffffff;
+  --color-base-300: #d9e4f3;
+  --color-base-content: #16264a;
+  --color-primary: #3e7bfa;
+  --color-primary-content: #ffffff;
+  --color-secondary: #7a5af8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #f03e9c;
+  --color-accent-content: #ffffff;
+  --color-neutral: #5e6f91;
+  --color-neutral-content: #ffffff;
+  --color-info: #17a398;
+  --color-info-content: #ffffff;
+  --color-success: #2e9e6b;
+  --color-success-content: #ffffff;
+  --color-warning: #f5a524;
+  --color-warning-content: #2a1a02;
+  --color-error: #e4572e;
+  --color-error-content: #ffffff;
+  --radius-selector: 999px;
+  --radius-field: 0.875rem;
+  --radius-box: 1.125rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}

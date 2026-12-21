@@ -1,1 +1,36 @@
 # multiplication-table
+
+The interactive multiplication table (לוח הכפל) from [idangib.github.io/multiplication-app.html](https://idangib.github.io/multiplication-app.html), on its own: the 11×11 board and the live equation under it, with the same look, theme, hover and keyboard previews, selection rules and bounce animations. The quiz, its dialogs, confetti, characters and analytics are not included.
+
+Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html` | Page markup: title, board container, equation line |
+| `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
+| `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme |
+| `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
+
+## Behavior
+
+- Hovering or keyboard-focusing a column or row header previews it; clicking selects it and keeps the other axis. Selecting another header replaces only that factor.
+- Clicking a product selects both its factors. Clicking the highlighted intersection, or anywhere outside the highlighted row, column and headers, clears the selection.
+- Active headers and the intersection scale up with a 360 ms elastic bounce (60 ms debounce on hover); reduced-motion users get the static scale.
+- Unrelated products fade to 40% opacity while a factor is selected.
+
+## Develop
+
+```bash
+npm ci
+npm run dev       # http://localhost:5173
+npm run build     # type check + production build to dist/
+npm run preview
+```
+
+Node.js 22.12.0 or newer.
+
+## Deploy
+
+In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions** once. Every push to `main` then publishes the page at `https://idangib.github.io/multiplication-table/`.
