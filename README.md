@@ -48,4 +48,14 @@ npm run build:extension     # builds dist-extension/
 npm run package:extension   # also zips it to multiplication-table-extension.zip for the Chrome Web Store
 ```
 
-To try it: open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick `dist-extension/`. To publish, upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. Raise `version` in `extension/public/manifest.json` for each new upload.
+### Install from GitHub
+
+**[Download the latest extension zip](https://github.com/IdanGib/multiplication-table/releases/latest/download/multiplication-table-extension.zip)**, unzip it, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the unzipped folder. Chrome on Windows and Mac only installs extensions this way or from the Chrome Web Store, and a loaded-unpacked extension doesn't update itself: download the new zip and click the extension's reload button.
+
+`.github/workflows/extension-release.yml` builds that zip on every push to `main` that touches the extension, the shared code or its icons, and publishes it as the release `extension-v<version>`, replacing the release when the version is unchanged. Raise `version` in `extension/public/manifest.json` to keep the older release.
+
+### Chrome Web Store
+
+Upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. The store installs with one click and updates users automatically. Raise `version` in `extension/public/manifest.json` for each new upload.
+
+To try a local build instead, choose **Load unpacked** and pick `dist-extension/`.

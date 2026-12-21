@@ -1,0 +1,58 @@
+name: Release Chrome extension
+
+# Builds the extension zip and publishes it as the GitHub Release "extension-v<manifest version>".
+# The newest zip is always at:
+# https://github.com/IdanGib/multiplication-table/releases/latest/download/multiplication-table-extension.zip
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "extension/**"
+      - "src/**"
+      - "branding/chrome-extension/icons/**"
+      - "vite.extension.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/extension-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extension-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build and zip
+        run: npm run package:extension
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./extension/public/manifest.json').version")
+          TAG="extension-v$VERSION"
+          # Same version as an existing release: replace it, so its tag always matches the build.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+          gh release create "$TAG" multiplication-table-extension.zip \
+            --target "$GITHUB_SHA" \
+            --title "Chrome extension $VERSION" \
+            --latest \
+            --notes "לוח הכפל Chrome extension $VERSION, built from ${GITHUB_SHA::7}.
+
+          To install: download multiplication-table-extension.zip, unzip it, open chrome://extensions, turn on Developer mode, choose Load unpacked and pick the unzipped folder."
