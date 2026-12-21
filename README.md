@@ -11,6 +11,8 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `index.html` | Page markup: title, board container, equation line |
 | `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
 | `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme |
+| `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
+| `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
 
 ## Behavior
