@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "לוח הכפל · Multiplication Table",
   "short_name": "לוח הכפל",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "לוח כפל אינטראקטיבי: בוחרים טור ושורה ורואים את התוצאה. An interactive times table.",
   "icons": {
     "16": "icons/icon-16.png",

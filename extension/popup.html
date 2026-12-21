@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-theme="igtimetable" class="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<html lang="he" dir="rtl" data-theme="igtimetable" class="overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 <head>
   <meta charset="UTF-8" />
   <title>לוח הכפל</title>
@@ -16,8 +16,9 @@
         </div>
         <div class="min-w-0">
           <div dir="ltr" class="mt-[4cqw] grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] min-h-[min(20cqw,4.5rem)] items-center rounded-[min(3cqw,0.75rem)] bg-base-100 px-[2cqw] py-2">
-            <div id="equation-content" dir="ltr" class="col-start-2 row-start-1 grid grid-cols-[2ch_1em_2ch_1em_3ch] min-w-0 w-full items-center justify-center whitespace-nowrap text-center text-[min(8cqw,3rem)] leading-none font-bold tabular-nums" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div id="equation-content" dir="ltr" class="col-start-2 row-start-1 grid grid-cols-[2ch_1em_2ch_1em_3.6ch] min-w-0 w-full items-center justify-center whitespace-nowrap text-center text-[min(8cqw,3rem)] leading-none font-bold tabular-nums" role="status" aria-live="polite" aria-atomic="true"></div>
           </div>
+          <p id="hint" class="mt-[2.5cqw] text-center text-[min(3.6cqw,1rem)] leading-snug font-medium text-base-content/70"></p>
         </div>
       </section>
     </div>

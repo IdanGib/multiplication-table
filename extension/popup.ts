@@ -5,11 +5,15 @@ const body = document.body;
 const main = document.querySelector<HTMLElement>("main")!;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
-const GROW_MS = 260;
+const GROW_MS = 300;
+const growEase = "cubic-bezier(0.33, 1, 0.68, 1)"; // gentler start than `ease`, so the growth stays visible
 
 // Chrome sizes the popup window to the page, so the page starts at 64 px (size-16) and
 // settles at the table's full size. main keeps its 400 px layout throughout; only the body clips it.
+// The root needs overflow-hidden too: otherwise CSS hands the body's overflow to the window,
+// the body stops clipping, and Chrome measures (and opens) the page at full size.
 function settle() {
+  document.documentElement.classList.remove("overflow-hidden");
   body.classList.remove("size-16", "overflow-hidden");
   body.classList.add("w-[400px]");
   main.classList.remove("opacity-0");
@@ -27,7 +31,7 @@ function open() {
   // Grow the window: Chrome follows the page size frame by frame.
   const grow = body.animate(
     [{ width: "64px", height: "64px" }, { width: `${width}px`, height: `${height}px` }],
-    { duration: GROW_MS, easing: ease, fill: "forwards" });
+    { duration: GROW_MS, easing: growEase, fill: "forwards" });
   grow.finished.then(() => { settle(); grow.cancel(); });
 
   // The content follows, starting as the window opens up.

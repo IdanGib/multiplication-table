@@ -6,6 +6,7 @@ const hovered: Record<Axis, number | null> = { column: null, row: null };
 const focused: Record<Axis, number | null> = { column: null, row: null };
 const controls = document.querySelector<HTMLDivElement>("#board-controls")!;
 const equationContent = document.querySelector<HTMLDivElement>("#equation-content")!;
+const hint = document.querySelector<HTMLParagraphElement>("#hint")!;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const cells: { element: HTMLElement; label: HTMLSpanElement; row: number; column: number }[] = [];
 const animations = new Map<HTMLElement, Animation>();
@@ -42,6 +43,7 @@ function paint(clickedElement?: HTMLElement) {
     const { element, label, row: r, column: c } = cell;
     const top = r === 0 && c > 0;
     const side = c === 0 && r > 0;
+    const corner = r === 0 && c === 0;
     const active = (top && (c === column || c === previewColumn))
       || (side && (r === row || r === previewRow));
     const intersection = r > 0 && c > 0 && c === column && r === row;
@@ -59,8 +61,8 @@ function paint(clickedElement?: HTMLElement) {
     const animate = wasEnlarged !== enlarged || clicked;
     // Read before changing classes, including the current size of an interrupted bounce.
     const currentScale = animate ? getComputedStyle(element).scale : "none";
-    element.className = `flex min-w-0 min-h-0 aspect-square origin-center items-center justify-center rounded-[min(2cqw,0.75rem)] motion-safe:transition-colors motion-safe:duration-200 ${color} ${enlarged ? "scale-115 z-10" : ""} ${r > 0 || c > 0 ? "cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-base-content" : ""}`;
-    label.className = `block text-[min(3cqw,1.5rem)] leading-none tabular-nums motion-safe:transition-opacity motion-safe:duration-200 ${top || side || intersection ? "font-bold" : "font-medium"} ${relevant ? "opacity-100" : "opacity-40"}`;
+    element.className = `flex min-w-0 min-h-0 aspect-square origin-center items-center justify-center rounded-[min(2cqw,0.75rem)] motion-safe:transition-colors motion-safe:duration-200 ${color} ${enlarged ? "scale-115 z-10" : ""} cursor-pointer touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-base-content ${corner ? "disabled:cursor-default enabled:hover:bg-base-300" : ""}`;
+    label.className = `block text-[min(3cqw,1.5rem)] leading-none tabular-nums motion-safe:transition-opacity motion-safe:duration-200 ${top || side || intersection ? "font-bold" : "font-medium"} ${relevant ? "opacity-100" : "opacity-65"}`;
     // Rewritten on every paint, as in the original, so the whole board repaints the same way.
     label.textContent = String(r === 0 ? (c || "×") : c === 0 ? r : r * c);
     if (animate) animateSelection(element, enlarged, currentScale === "none" ? "1" : currentScale, clicked);
@@ -70,6 +72,10 @@ function paint(clickedElement?: HTMLElement) {
     } else if (r > 0 && c > 0) {
       element.setAttribute("aria-label", `טור ${c}, שורה ${r}, ${label.textContent}`);
       element.setAttribute("aria-pressed", String(selected.column === c && selected.row === r));
+    } else if (corner && element instanceof HTMLButtonElement) {
+      element.setAttribute("aria-label", "ניקוי הבחירה");
+      element.title = "ניקוי הבחירה";
+      element.disabled = selected.column === null && selected.row === null;
     }
   }
 }
@@ -77,20 +83,27 @@ function paint(clickedElement?: HTMLElement) {
 function updateSelection(clickedElement?: HTMLElement) {
   const { column, row } = selected;
   const product = column !== null && row !== null ? column * row : null;
-  equationContent.innerHTML = `<span class="text-primary">${column ?? "?"}</span><span class="text-base-content/40">×</span><span class="text-secondary">${row ?? "?"}</span><span class="text-base-content/40" role="img" aria-label="שווה">=</span><span class="text-base-content">${product ?? "?"}</span>`;
+  const answer = product === null
+    ? "text-base-content"
+    : "rounded-[0.2em] bg-warning py-[0.08em] text-warning-content ring-2 ring-inset ring-warning-content/40";
+  equationContent.innerHTML = `<span class="text-primary">${column ?? "?"}</span><span class="text-base-content/65">×</span><span class="text-secondary">${row ?? "?"}</span><span class="text-base-content/65" role="img" aria-label="שווה">=</span><span class="${answer}">${product ?? "?"}</span>`;
+  hint.textContent = column === null && row === null ? "בחרו מספר למעלה ומספר בצד"
+    : row === null ? "עכשיו בחרו מספר בצד"
+      : column === null ? "עכשיו בחרו מספר למעלה"
+        : "לחצו על × כדי להתחיל מחדש";
   paint(clickedElement);
 }
 
 for (let row = 0; row <= 10; row++) {
   for (let column = 0; column <= 10; column++) {
     const isHeader = (row === 0 && column > 0) || (column === 0 && row > 0);
-    const element = document.createElement(row > 0 || column > 0 ? "button" : "div");
+    const element = document.createElement("button");
+    element.type = "button";
     const label = document.createElement("span");
     label.textContent = String(row === 0 ? (column || "×") : column === 0 ? row : row * column);
     element.append(label);
     cells.push({ element, label, row, column });
-    if (element instanceof HTMLButtonElement) {
-      element.type = "button";
+    if (row > 0 || column > 0) {
       const setPreview = (preview: Record<Axis, number | null>, active: boolean) => {
         if (isHeader) {
           const axis: Axis = row === 0 ? "column" : "row";
@@ -131,6 +144,8 @@ for (let row = 0; row <= 10; row++) {
         productInteraction.hovered = productInteraction.focused = null;
         updateSelection(element);
       });
+    } else {
+      element.addEventListener("click", () => clearSelection());
     }
     controls.append(element);
   }
