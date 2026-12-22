@@ -1,5 +1,7 @@
 # multiplication-table
 
+**[Open the web app](https://idangib.github.io/multiplication-table/)** · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
+
 The interactive multiplication table (לוח הכפל) from [idangib.github.io/multiplication-app.html](https://idangib.github.io/multiplication-app.html), on its own: the 11×11 board and the live equation under it, with the same theme, hover and keyboard previews, selection rules and bounce animations. The quiz, its dialogs, confetti, characters and analytics are not included.
 
 Changes from the original, for young readers: faded numbers and the × / = signs at 65% (4.6:1 contrast instead of 2.3:1), the × corner works as a clear button, a hint line under the equation says what to do next, and the answer in the equation is highlighted in the same amber as its cell.
@@ -47,20 +49,24 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Chrome extension
 
-A Manifest V3 extension whose toolbar button opens the same table in a 400 × 560 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the title, the card, a diagonal ripple of cells from the × corner, then the equation and hint. Reduced motion shows it at once.
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the title, the card, a diagonal ripple of cells from the × corner, then the equation and hint. Reduced motion shows it at once.
 
 ```bash
 npm run build:extension     # builds dist-extension/
 npm run package:extension   # also zips it to multiplication-table-extension.zip for the Chrome Web Store
 ```
 
-### Install from GitHub
+### Install
+
+**[Add to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**: one click, and it updates itself.
+
+### Install from GitHub (for testing)
 
 **[Download the latest extension zip](https://github.com/IdanGib/multiplication-table/releases/latest/download/multiplication-table-extension.zip)**, unzip it, open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the unzipped folder. Chrome on Windows and Mac only installs extensions this way or from the Chrome Web Store, and a loaded-unpacked extension doesn't update itself: download the new zip and click the extension's reload button.
 
 `.github/workflows/extension-release.yml` builds that zip on every push to `main` that touches the extension, the shared code or its icons, and publishes it as the release `extension-v<version>`, replacing the release when the version is unchanged. Raise `version` in `extension/public/manifest.json` to keep the older release.
 
-### Chrome Web Store
+### Publish an update
 
 Upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. The store installs with one click and updates users automatically. Raise `version` in `extension/public/manifest.json` for each new upload.
 
