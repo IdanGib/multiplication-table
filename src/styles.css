@@ -4,6 +4,7 @@
 @source "../index.html";
 @source "../extension/popup.html";
 @source "../privacy.html";
+@source "../extension.html";
 @source "./main.ts";
 
 @plugin "daisyui" {

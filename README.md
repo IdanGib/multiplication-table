@@ -13,6 +13,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | File | What it is |
 | --- | --- |
 | `index.html` | Page markup: title, board container, equation line |
+| `extension.html` | Share page for the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
 | `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme; lists the files Tailwind scans |
