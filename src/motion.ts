@@ -191,9 +191,11 @@ export class Motion {
   }
 
   private drawEye() {
-    const { parts, lids, answerSize } = this;
-    const answer = parts.answerMarker.getBoundingClientRect(), eye = parts.lids.getBoundingClientRect();
-    const x = answer.x + answer.width / 2 - eye.x - eye.width / 2, y = answer.y + answer.height / 2 - eye.y - eye.height / 2;
+    const { parts, lids, answerSize, sheet: { right, bottom } } = this;
+    // The pupil looks at where the answer's marker is about to be drawn. The layout still has it where it was.
+    const table = parts.answerMarker.ownerSVGElement!.getBoundingClientRect(), eye = parts.lids.getBoundingClientRect();
+    const x = table.x + (0.5 + right.position) / 11 * table.width - eye.x - eye.width / 2;
+    const y = table.y + (0.5 + bottom.position) / 11 * table.height - eye.y - eye.height / 2;
     const distance = Math.hypot(x, y) || 1;
     parts.pupil.setAttribute("transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
     parts.lids.setAttribute("d", lidsPath(lids.position));
