@@ -3,24 +3,24 @@ import "../src/main";
 
 const main = document.querySelector<HTMLElement>("main")!;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ease = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 function enter(element: Element, from: Keyframe, duration: number, delay = 0) {
-  // `transform` only: the table's own hover/selection bounce animates `scale`, so the two never clash.
+  // `transform` only: the table's own motion uses `scale` and `translate`, so the two never clash.
   element.animate([{ opacity: 0, ...from }, { opacity: 1, transform: "none" }],
-    { duration, delay, easing: ease, fill: "backwards" });
+    { duration, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
 }
 
 if (!reducedMotion) {
-  enter(main.querySelector("h1")!, { transform: "translateY(-6px)" }, 320);
-  enter(main.querySelector("section")!, { transform: "translateY(14px) scale(0.98)" }, 420, 40);
+  enter(main.querySelector(".panel")!, { transform: "translateY(-14px)" }, 380);
+  main.querySelectorAll(".equation > *, .caption > *").forEach((part, index) => {
+    enter(part, { transform: "scale(0.6)" }, 300, 120 + index * 40);
+  });
+  enter(main.querySelector(".board > svg")!, { transform: "scale(0.96)" }, 420, 40);
   // Cells ripple in diagonally from the × corner.
-  document.querySelectorAll("#board-controls > *").forEach((cell, index) => {
+  main.querySelectorAll("#cells > *").forEach((cell, index) => {
     const row = Math.floor(index / 11), column = index % 11;
     enter(cell, { transform: "scale(0.6)" }, 260, 120 + (row + column) * 14);
   });
-  enter(document.querySelector("#equation-content")!.parentElement!, { transform: "translateY(6px)" }, 300, 360);
-  enter(document.querySelector("#hint")!, { transform: "translateY(4px)" }, 300, 420);
 }
 
 // The page starts hidden so nothing flashes before the animation takes over.

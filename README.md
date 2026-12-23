@@ -2,22 +2,23 @@
 
 **[Open the web app](https://idangib.github.io/multiplication-table/)** · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
-The interactive multiplication table (לוח הכפל) from [idangib.github.io/multiplication-app.html](https://idangib.github.io/multiplication-app.html), on its own: the 11×11 board and the live equation under it, with the same theme, hover and keyboard previews, selection rules and bounce animations. The quiz, its dialogs, confetti, characters and analytics are not included.
+An interactive multiplication table (לוח הכפל) for young readers. The answer is an elastic sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column is blue, the row is yellow, and together they make the green answer. An eye button hides the answer for guessing.
 
-Changes from the original, for young readers: faded numbers and the × / = signs at 65% (4.6:1 contrast instead of 2.3:1), the × corner works as a clear button, a hint line under the equation says what to do next, and the answer in the equation is highlighted in the same amber as its cell.
-
-Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies.
+Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), is bundled, so nothing loads from other sites.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Page markup: title, board container, equation line |
+| `index.html` | The web page around the table |
 | `extension.html` | Share page for the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
-| `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
-| `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme; lists the files Tailwind scans |
-| `extension/` | Chrome extension: `popup.html` (the table at 400 px), `popup.ts` (opening animation) and `public/manifest.json` |
+| `src/table.html` | The table's markup, shared by the page and the extension |
+| `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
+| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
+| `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
+| `src/styles.css` | Tailwind import, the `igtimetable` theme and the table's three layouts; lists the files Tailwind scans |
+| `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
@@ -25,13 +26,14 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 
 ## Behavior
 
-- Hovering or keyboard-focusing a column or row header previews it; clicking selects it and keeps the other axis. Selecting another header replaces only that factor.
-- Clicking a product selects both its factors. Clicking the highlighted intersection, the × corner, or anywhere outside the highlighted row, column and headers, clears the selection.
-- Active headers and the intersection scale up with a 360 ms elastic bounce (60 ms debounce on hover); reduced-motion users get the static scale.
-- Unrelated products fade to 65% opacity while a factor is selected.
-- The × corner clears the selection (click or keyboard); it is disabled while nothing is selected.
-- A hint under the equation guides each step: pick a number on top and on the side, then press × to start over.
-- The answer in the equation sits on the same amber as the selected cell.
+- Pulling across the table stretches the sheet to the finger or pointer and picks both factors. Pulling along a header changes only its own factor. Past the table's edges the sheet resists, then springs back.
+- Tapping a number in the table picks both its factors. Tapping a header picks its factor and keeps the other; with one factor, the sheet covers that whole column or row.
+- The × corner clears the selection.
+- The line under the equation says what to do next, then describes the answer ("8 שורות, 7 בכל שורה").
+- The eye button, or a tap on the answer itself, hides the answer and shows it again. It stays hidden for the next numbers too, in the equation, on the table and for screen readers.
+- Every number is a button, so the keyboard and screen readers can do everything that pulling does.
+- All movement runs on damped springs and stops when they settle. With reduced motion everything moves at once.
+- The table fits its own box: the equation above the table, the same without the title in a short box, or side by side in a wide one.
 
 ## Develop
 
@@ -50,7 +52,7 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Chrome extension
 
-A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the title, the card, a diagonal ripple of cells from the × corner, then the equation and hint. Reduced motion shows it at once.
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the equation drops in while the cells ripple diagonally from the × corner. Reduced motion shows it at once.
 
 ```bash
 npm run build:extension     # builds dist-extension/

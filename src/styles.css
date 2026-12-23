@@ -1,38 +1,41 @@
 @import "tailwindcss" source(none);
+@import "@fontsource-variable/fredoka";
 
-/* Only these files hold classes (main.ts builds some at runtime), so both builds generate the same, minimal CSS. */
+/* Only these files hold classes, so both builds generate the same, minimal CSS. */
 @source "../index.html";
 @source "../extension/popup.html";
 @source "../privacy.html";
 @source "../extension.html";
+@source "./table.html";
 @source "./main.ts";
 
 @plugin "daisyui" {
   themes: false;
+  include: button, card, link;
 }
 
-/* The multiplication table's light theme, as on idangib.github.io/multiplication-app.html. */
+/* Column blue and row yellow mix into the green answer, on navy. */
 @plugin "daisyui/theme" {
   name: "igtimetable";
   color-scheme: light;
-  --color-base-100: #edf2fa;
-  --color-base-200: #ffffff;
-  --color-base-300: #d9e4f3;
-  --color-base-content: #16264a;
-  --color-primary: #3e7bfa;
-  --color-primary-content: #ffffff;
-  --color-secondary: #7a5af8;
-  --color-secondary-content: #ffffff;
-  --color-accent: #f03e9c;
-  --color-accent-content: #ffffff;
-  --color-neutral: #5e6f91;
+  --color-base-100: #ffffff;
+  --color-base-200: #f2f6fa;
+  --color-base-300: #d9e2ec;
+  --color-base-content: #0f2540;
+  --color-primary: #38c6f4;
+  --color-primary-content: #0f2540;
+  --color-secondary: #ffd83a;
+  --color-secondary-content: #0f2540;
+  --color-accent: #3fd284;
+  --color-accent-content: #0f2540;
+  --color-neutral: #0f2540;
   --color-neutral-content: #ffffff;
-  --color-info: #17a398;
-  --color-info-content: #ffffff;
-  --color-success: #2e9e6b;
-  --color-success-content: #ffffff;
-  --color-warning: #f5a524;
-  --color-warning-content: #2a1a02;
+  --color-info: #38c6f4;
+  --color-info-content: #0f2540;
+  --color-success: #3fd284;
+  --color-success-content: #0f2540;
+  --color-warning: #ffd83a;
+  --color-warning-content: #0f2540;
   --color-error: #e4572e;
   --color-error-content: #ffffff;
   --radius-selector: 999px;
@@ -43,4 +46,192 @@
   --border: 1px;
   --depth: 0;
   --noise: 0;
+}
+
+@theme {
+  --font-sans: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+}
+
+/* The table fits its own box, not the window, so the page and the extension popup share these layouts:
+   the equation above the table, the same in a short box without the title, and side by side in a wide box. */
+@custom-variant short (@container app (max-height: 680px));
+@custom-variant wide (@container app (min-aspect-ratio: 1/1) and (min-width: 640px));
+
+@layer components {
+  .app {
+    position: relative;
+    container: app / size;
+  }
+
+  .layout {
+    --board: min(100cqw - 24px, 100cqh - 330px);
+    --tile: min(16.6cqw, 10cqh, 88px);
+    --eye: max(44px, var(--tile) * 0.74);
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100cqh;
+    user-select: none;
+
+    @variant short {
+      --board: min(100cqw - 24px, 100cqh - 206px);
+      --tile: min(15cqw, 54px);
+    }
+
+    @variant wide {
+      --board: min(100cqh - 56px, 56cqw);
+      --tile: min(5.8cqw, 112px);
+      grid-template: 100cqh / minmax(0, 1fr) auto;
+    }
+  }
+
+  .panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 14px 16px;
+
+    /* The color runs under a phone's status bar and notch; the content stays clear of them. */
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) 0 calc(-1 * env(safe-area-inset-left, 0px));
+      border-radius: 0 0 36px 36px;
+      background: var(--color-neutral);
+    }
+
+    @variant short {
+      padding: 8px 12px;
+
+      &::before {
+        border-radius: 0 0 24px 24px;
+      }
+    }
+
+    @variant wide {
+      justify-content: center;
+      gap: 6.4cqh;
+
+      &::before {
+        left: 0;
+        bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+        border-radius: 0;
+      }
+    }
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 600;
+
+    @variant short {
+      display: none;
+    }
+
+    @variant wide {
+      display: block;
+      font-size: max(26px, 3cqw);
+    }
+  }
+
+  .equation {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--tile) * 0.12);
+    font-size: calc(var(--tile) * 0.78);
+    line-height: 1;
+    font-weight: 600;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: calc(var(--tile) * 1.12);
+    height: var(--tile);
+    border-radius: calc(var(--tile) * 0.3);
+  }
+
+  #answer-tile {
+    width: calc(var(--tile) * 1.66);
+    cursor: pointer;
+  }
+
+  .sign {
+    width: calc(var(--tile) * 0.46);
+    text-align: center;
+    translate: 0 -5%;
+  }
+
+  /* As wide as the equation, whatever its text. The empty first column centers the text beside the eye. */
+  .caption {
+    display: grid;
+    grid-template-columns: var(--eye) minmax(0, 1fr) var(--eye);
+    align-items: center;
+    column-gap: calc(var(--tile) * 0.12);
+    width: 0;
+    min-width: 100%;
+    min-height: calc(var(--tile) * 0.84);
+    font-size: max(16px, var(--tile) * 0.33);
+  }
+
+  .field {
+    display: grid;
+    place-items: center;
+    overflow: clip; /* a sheet bouncing past the edge never adds a scrollbar */
+    padding: 20px 0 26px;
+
+    @variant short {
+      padding: 12px 0 14px;
+    }
+
+    @variant wide {
+      padding: 0 max(28px, 3cqw);
+    }
+  }
+
+  .board {
+    position: relative;
+    container-type: inline-size;
+    width: var(--board);
+    height: var(--board);
+    touch-action: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    > svg {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    button {
+      border-radius: 28%;
+      font-size: 4.4cqw;
+      line-height: 1;
+      cursor: inherit;
+
+      &:focus-visible {
+        outline: 0.7cqw solid currentColor;
+        outline-offset: -0.7cqw;
+      }
+    }
+
+    .header {
+      font-size: 4.8cqw;
+      font-weight: 600;
+    }
+
+    .corner {
+      font-size: 7cqw;
+      cursor: pointer;
+    }
+  }
 }

@@ -2,7 +2,7 @@
 
 Every icon, store graphic and screenshot for לוח הכפל (Multiplication Table): the web app, a Chrome extension, an iOS app and an Android app.
 
-The icon is a small version of the app's own board: a blue top row, a violet left column and the amber cell where they meet. Its artwork was generated locally with the open **Z-Image Turbo** model ([source/concept-c-generation.json](source/concept-c-generation.json) has the prompt, seed and model). Sizes of 48 px and below use a simplified 3×3 / 4×4 grid in the same sampled colors, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Rubik.
+The icon is a small multiplication table: a blue top row, a violet left column and the amber cell where they meet. Its artwork was generated locally with the open **Z-Image Turbo** model ([source/concept-c-generation.json](source/concept-c-generation.json) has the prompt, seed and model). Sizes of 48 px and below use a simplified 3×3 / 4×4 grid in the same sampled colors, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Rubik.
 
 ## Colors
 
@@ -12,8 +12,8 @@ The icon is a small version of the app's own board: a blue top row, a violet lef
 | Left column | `#9EA3F7` |
 | Inner cells | `#B9D0FB` |
 | Highlight | `#F89705` |
-| Store gradient | `#3E7BFA` → `#7A5AF8` (the app's primary and secondary colors) |
-| Splash and page background | `#EDF2FA` |
+| Store gradient | `#3E7BFA` → `#7A5AF8` |
+| Splash background | `#EDF2FA` |
 
 ## Web app (already wired in)
 
