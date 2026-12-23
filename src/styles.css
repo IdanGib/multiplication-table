@@ -76,6 +76,27 @@
 @custom-variant wide (@container app (min-aspect-ratio: 1/1) and (min-width: 640px));
 
 @layer components {
+  /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
+  .paper,
+  .layout::before,
+  .panel::before {
+    --line: color-mix(in oklab, currentColor 7%, transparent);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-position: var(--paper-x, 0) var(--paper-y, 0);
+    background-size: var(--square, 40px) var(--square, 40px);
+  }
+
+  /* It runs under a phone's status bar and notch; the content stays clear of them. */
+  .layout::before,
+  .panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) calc(-1 * env(safe-area-inset-bottom, 0px)) calc(-1 * env(safe-area-inset-left, 0px));
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background-origin: content-box;
+  }
+
   .app {
     position: relative;
     container: app / size;
@@ -99,23 +120,46 @@
   }
 
   .layout {
-    --board: min(100cqw - 24px, 100cqh - 330px);
+    --fit: min(100cqw - 24px, 100cqh - 330px);
     --tile: min(16.6cqw, 10cqh, 88px);
     --eye: max(44px, var(--tile) * 0.74);
+    --margin: 26px; /* below the table, or beside it in a wide box */
+
+    /* The paper's squares are the table's: every number sits in one. */
+    --board: var(--fit);
+    --square: calc(var(--board) / 11);
+    --paper-x: calc((100cqw - var(--board)) / 2);
+    --paper-y: calc(100cqh - var(--margin));
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     height: 100cqh;
     user-select: none;
 
     @variant short {
-      --board: min(100cqw - 24px, 100cqh - 212px);
+      --fit: min(100cqw - 24px, 100cqh - 212px);
       --tile: min(15cqw, 50px);
+      --margin: 14px;
     }
 
     @variant wide {
-      --board: min(100cqh - 56px, 56cqw);
+      --fit: min(100cqh - 56px, 56cqw);
       --tile: min(5.8cqw, 112px);
+      --margin: max(28px, 3cqw);
+      --paper-x: var(--margin);
+      --paper-y: calc((100cqh - var(--board)) / 2);
       grid-template: 100cqh / minmax(0, 1fr) auto;
+    }
+
+    /* Squares of whole pixels keep the lines even. Chrome before 125 can't round. */
+    @supports (width: round(down, 1px, 1px)) {
+      --board: round(down, var(--fit), 11px);
+
+      &::before,
+      .panel::before {
+        background-position: round(var(--paper-x), 1px) round(var(--paper-y), 1px);
+      }
     }
   }
 
@@ -128,14 +172,10 @@
     justify-content: space-evenly;
     padding: 10px 16px;
 
-    /* The color runs under a phone's status bar and notch; the content stays clear of them. */
     &::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) 0 calc(-1 * env(safe-area-inset-left, 0px));
+      bottom: 0;
       border-radius: 0 0 36px 36px;
-      background: var(--color-neutral);
+      background-color: var(--color-neutral);
     }
 
     @variant short {
@@ -242,14 +282,14 @@
     display: grid;
     place-items: center;
     overflow: clip; /* a sheet bouncing past the edge never adds a scrollbar */
-    padding: 20px 0 26px;
+    padding: 20px 0 var(--margin);
 
     @variant short {
-      padding: 12px 0 14px;
+      padding: 12px 0 var(--margin);
     }
 
     @variant wide {
-      padding: 0 max(28px, 3cqw);
+      padding: 0 var(--margin);
     }
   }
 
