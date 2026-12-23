@@ -2,20 +2,20 @@
 
 Every icon, store graphic and screenshot for לוח הכפל (Multiplication Table): the web app, a Chrome extension, an iOS app and an Android app.
 
-The icon is a small multiplication table that bulges as if something pushed it from behind, like the elastic sheet in the app: a × in the corner, a blue top row, a yellow left column and green answers. It is drawn as vectors in [public/favicon.svg](../public/favicon.svg). Sizes of 16 and 32 px use [source/icon-small.svg](source/icon-small.svg), which has the same cells on whole pixels, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Fredoka.
+The icon is a small multiplication table that bulges as if something pushed it from behind, like the elastic sheet in the app: a × in the corner, a turquoise top row, a lilac left column and blue answers. It is drawn as vectors in [public/favicon.svg](../public/favicon.svg). Sizes of 16 and 32 px use [source/icon-small.svg](source/icon-small.svg), which has the same cells on whole pixels, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Fredoka.
 
 ## Colors
 
-The same as the app's theme in `src/styles.css`.
+The default theme in `src/themes.ts`. The icons and pictures are drawn, so they keep these colors whatever theme a user picks.
 
 | Role | Hex |
 | --- | --- |
-| Top row | `#38C6F4` |
-| Left column | `#FFD83A` |
-| Answers | `#3FD284` |
-| Background, launch and splash screens | `#0F2540` |
+| Top row | `#45E3C8` |
+| Left column | `#DCC6FF` |
+| Answers | `#6199FF` |
+| Background, launch and splash screens | `#1C1850` |
 | × | `#FFFFFF` |
-| Pale store background | `#D6EFFC` |
+| Pale store background | `#DAF9F1` |
 
 ## Web app (already wired in)
 
@@ -36,7 +36,7 @@ The extension in `extension/` already uses these icons (the build copies them in
 ## iOS (`ios/`)
 
 - `Assets.xcassets/AppIcon.appiconset/`: 1024 px light (opaque), dark (transparent background) and tinted (grayscale on black) icons, with `Contents.json`. Drop the `.xcassets` folder into Xcode.
-- `Assets.xcassets/LaunchLogo.imageset/`: the table at 1x/2x/3x for the launch screen. Use it on `#0F2540`.
+- `Assets.xcassets/LaunchLogo.imageset/`: the table at 1x/2x/3x for the launch screen. Use it on `#1C1850`.
 - `IconComposer-layers/`: background and table layers for Xcode's Icon Composer (iOS 26 layered icons).
 - `AppStore/`: the 1024 App Store icon, four iPhone 6.9" screenshots (1320×2868) and four iPad 13" screenshots (2064×2752). All opaque, as App Store Connect requires.
 
@@ -45,7 +45,7 @@ The extension in `extension/` already uses these icons (the build copies them in
 - `app/src/main/res/`: copy it over the project's `res/`.
   - `mipmap-*/`: legacy `ic_launcher` and `ic_launcher_round` (48–192 px), plus adaptive `ic_launcher_foreground` and themed `ic_launcher_monochrome` (108 dp at every density).
   - `mipmap-anydpi-v26/`: the adaptive icon XML.
-  - `values/ic_launcher_background.xml`: the navy icon background and `splash_background`.
+  - `values/ic_launcher_background.xml`: the indigo icon background and `splash_background`.
   - `drawable-*/splash_icon.png`: the Android 12+ splash icon (288 dp, artwork inside the 192 dp circle).
 - `play-store/`: the 512 px icon (32-bit PNG), the 1024×500 feature graphic and four phone screenshots (1080×1920).
 

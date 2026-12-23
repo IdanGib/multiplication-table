@@ -8,36 +8,26 @@
 @source "../extension.html";
 @source "./table.html";
 @source "./main.ts";
+@source "./settings-page.html";
+@source "./settings-page.ts";
 
 @plugin "daisyui" {
   themes: false;
-  include: button, card, link;
+  include: button, card, link, toggle;
 }
 
-/* Column blue and row yellow mix into the green answer, on navy. */
+/* themes.ts sets primary (the column), secondary (the row), accent (the answer) and neutral (the ground and all text). */
 @plugin "daisyui/theme" {
   name: "igtimetable";
   color-scheme: light;
   --color-base-100: #ffffff;
-  --color-base-200: #f2f6fa;
-  --color-base-300: #d9e2ec;
-  --color-base-content: #0f2540;
-  --color-primary: #38c6f4;
-  --color-primary-content: #0f2540;
-  --color-secondary: #ffd83a;
-  --color-secondary-content: #0f2540;
-  --color-accent: #3fd284;
-  --color-accent-content: #0f2540;
-  --color-neutral: #0f2540;
+  --color-base-200: color-mix(in oklab, var(--color-neutral) 5%, #ffffff);
+  --color-base-300: color-mix(in oklab, var(--color-neutral) 15%, #ffffff);
+  --color-base-content: var(--color-neutral);
+  --color-primary-content: var(--color-neutral);
+  --color-secondary-content: var(--color-neutral);
+  --color-accent-content: var(--color-neutral);
   --color-neutral-content: #ffffff;
-  --color-info: #38c6f4;
-  --color-info-content: #0f2540;
-  --color-success: #3fd284;
-  --color-success-content: #0f2540;
-  --color-warning: #ffd83a;
-  --color-warning-content: #0f2540;
-  --color-error: #e4572e;
-  --color-error-content: #ffffff;
   --radius-selector: 999px;
   --radius-field: 0.875rem;
   --radius-box: 1.125rem;
@@ -53,7 +43,7 @@
 }
 
 /* The table fits its own box, not the window, so the page and the extension popup share these layouts:
-   the equation above the table, the same in a short box without the title, and side by side in a wide box. */
+   the equation above the table, the same but smaller in a short box, and side by side in a wide box. */
 @custom-variant short (@container app (max-height: 680px));
 @custom-variant wide (@container app (min-aspect-ratio: 1/1) and (min-width: 640px));
 
@@ -61,6 +51,23 @@
   .app {
     position: relative;
     container: app / size;
+  }
+
+  /* The settings page covers the table, which keeps its size and its numbers underneath. */
+  #settings {
+    position: absolute;
+    inset: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    outline: none;
+
+    @variant wide {
+      grid-template: 100cqh / 1fr 1.6fr;
+    }
+  }
+
+  #settings:not(:target),
+  .app:has(#settings:target) > :not(#settings) {
+    visibility: hidden;
   }
 
   .layout {
@@ -73,8 +80,8 @@
     user-select: none;
 
     @variant short {
-      --board: min(100cqw - 24px, 100cqh - 206px);
-      --tile: min(15cqw, 54px);
+      --board: min(100cqw - 24px, 100cqh - 212px);
+      --tile: min(15cqw, 50px);
     }
 
     @variant wide {
@@ -91,7 +98,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-evenly;
-    padding: 14px 16px;
+    padding: 10px 16px;
 
     /* The color runs under a phone's status bar and notch; the content stays clear of them. */
     &::before {
@@ -104,7 +111,7 @@
     }
 
     @variant short {
-      padding: 8px 12px;
+      justify-content: start;
 
       &::before {
         border-radius: 0 0 24px 24px;
@@ -123,18 +130,43 @@
     }
   }
 
-  .title {
-    font-size: 30px;
-    line-height: 1;
-    font-weight: 600;
+  /* In the top right corner of the panel: to the settings page, and back from it. */
+  .round-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    padding: 10px;
+    border-radius: 50%;
+    background: color-mix(in oklab, currentColor 15%, transparent);
 
-    @variant short {
-      display: none;
+    &:hover {
+      background: color-mix(in oklab, currentColor 30%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 4px;
     }
 
     @variant wide {
-      display: block;
+      top: 16px;
+      right: 16px;
+    }
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 44px; /* level with the round button */
+    font-weight: 600;
+
+    @variant short {
+      font-size: 24px;
+    }
+
+    @variant wide {
       font-size: max(26px, 3cqw);
+      line-height: 1;
     }
   }
 
@@ -155,9 +187,8 @@
     border-radius: calc(var(--tile) * 0.3);
   }
 
-  #answer-tile {
+  .answer {
     width: calc(var(--tile) * 1.66);
-    cursor: pointer;
   }
 
   .sign {

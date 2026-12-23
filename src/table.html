@@ -1,14 +1,17 @@
 <div class="layout">
   <section class="panel text-neutral-content">
+    <a href="#settings" class="round-button" aria-label="הגדרות" title="הגדרות">
+      <svg viewBox="0 0 24 24" class="fill-current" aria-hidden="true"><circle cx="12" cy="7" r="2.6" /><circle cx="12" cy="17" r="2.6" /></svg>
+    </a>
     <h1 class="title">לוח הכפל</h1>
-    <div class="grid gap-[calc(var(--tile)*0.3)]" dir="ltr">
+    <div class="grid gap-[calc(var(--tile)*0.3)] short:my-auto wide:my-0" dir="ltr">
       <!-- The caption says the equation to screen readers. The answer tile is a bigger target for the eye button. -->
       <div class="equation" aria-hidden="true">
         <span id="column-tile" class="tile bg-primary text-primary-content" data-text="column"></span>
         <span class="sign">×</span>
         <span id="row-tile" class="tile bg-secondary text-secondary-content" data-text="row"></span>
         <span class="sign">=</span>
-        <span id="answer-tile" class="tile bg-accent text-accent-content transition-colors in-data-hidden:bg-neutral-content/16 in-data-hidden:text-accent" data-text="answer"></span>
+        <span id="answer-tile" class="tile answer cursor-pointer bg-accent text-accent-content transition-colors in-data-hidden:bg-neutral-content/16 in-data-hidden:text-accent" data-text="answer"></span>
       </div>
       <div class="caption">
         <p class="col-start-2 text-center leading-tight font-medium" role="status" dir="rtl"><span id="spoken-equation" class="sr-only"></span> <span id="hint"></span></p>

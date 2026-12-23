@@ -1,8 +1,7 @@
 // The extension popup: the shared table, plus an opening animation of its content.
-import "../src/main";
+import { motion } from "../src/main";
 
 const main = document.querySelector<HTMLElement>("main")!;
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function enter(element: Element, from: Keyframe, duration: number, delay = 0) {
   // `transform` only: the table's own motion uses `scale` and `translate`, so the two never clash.
@@ -10,9 +9,9 @@ function enter(element: Element, from: Keyframe, duration: number, delay = 0) {
     { duration, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
 }
 
-if (!reducedMotion) {
+if (!motion.still) {
   enter(main.querySelector(".panel")!, { transform: "translateY(-14px)" }, 380);
-  main.querySelectorAll(".equation > *, .caption > *").forEach((part, index) => {
+  main.querySelectorAll(".panel .equation > *, .caption > *").forEach((part, index) => {
     enter(part, { transform: "scale(0.6)" }, 300, 120 + index * 40);
   });
   enter(main.querySelector(".board > svg")!, { transform: "scale(0.96)" }, 420, 40);

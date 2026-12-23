@@ -1,6 +1,7 @@
 // The table itself, shared by the web page and the extension popup.
 import "./styles.css";
 import { Motion, type Pull, type Selection } from "./motion";
+import { addSettingsPage } from "./settings-page";
 import { clamp } from "./shapes";
 import template from "./table.html?raw";
 
@@ -35,7 +36,7 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
 });
 document.querySelector("#cells")!.append(...cells.map(({ button }) => button));
 
-const motion = new Motion(cells.filter(({ column, row }) => column && row));
+export const motion = new Motion(cells.filter(({ column, row }) => column && row));
 let selection: Selection = { column: null, row: null, hidden: false };
 let pull: Pull = { column: null, row: null };
 
@@ -127,3 +128,4 @@ for (const target of [eye, document.querySelector<HTMLElement>("#answer-tile")!]
 }
 
 render();
+addSettingsPage(app, ({ elastic }) => motion.setElastic(elastic));

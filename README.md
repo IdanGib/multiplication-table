@@ -2,7 +2,7 @@
 
 **[Open the web app](https://idangib.github.io/multiplication-table/)** · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
-An interactive multiplication table (לוח הכפל) for young readers. The answer is an elastic sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column is blue, the row is yellow, and together they make the green answer. An eye button hides the answer for guessing.
+An interactive multiplication table (לוח הכפל) for young readers. The answer is an elastic sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and a settings page turns the elasticity off and changes the colors.
 
 Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), is bundled, so nothing loads from other sites.
 
@@ -17,6 +17,10 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
 | `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
+| `src/themes.ts` | Every color theme: its name and its four colors |
+| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
+| `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
+| `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
 | `src/styles.css` | Tailwind import, the `igtimetable` theme and the table's three layouts; lists the files Tailwind scans |
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
@@ -32,8 +36,19 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - The line under the equation says what to do next, then describes the answer ("8 שורות, 7 בכל שורה").
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. It stays hidden for the next numbers too, in the equation, on the table and for screen readers.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
-- All movement runs on damped springs and stops when they settle. With reduced motion everything moves at once.
-- The table fits its own box: the equation above the table, the same without the title in a short box, or side by side in a wide one.
+- All movement runs on damped springs and stops when they settle. With reduced motion, or with the elasticity turned off in the settings, everything moves at once and in whole cells.
+- The round button in the top right corner opens the settings page (`#settings`), with the elasticity switch and the color themes. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
+- The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
+
+## Colors
+
+`src/themes.ts` holds every theme. Each has an id, a Hebrew name and four colors: the column, the row, the answer, and the ground, which also colors all text.
+
+- To change a color, edit it there.
+- To add or remove a theme, add or remove its line. The settings page follows.
+- To change the default, move its line to the top.
+
+Check that the ground has a contrast of at least 4.5 on the other three colors. Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
 
 ## Develop
 
