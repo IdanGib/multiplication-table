@@ -27,7 +27,7 @@ const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiff
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
-  /** Without elasticity everything glides to its place: nothing bounces, bulges or stretches. */
+  /** Without elasticity everything glides to its place at an even speed: nothing bounces, bulges or stretches. */
   elastic = true;
 
   private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
@@ -212,7 +212,7 @@ export class Motion {
     }
   }
 
-  /** While the answer is hidden, no number stays in the table. They leave and come back in a wave from the answer. */
+  /** While the answer is hidden, no number stays in the table. The far ones leave first, and the ones near the answer come back first. */
   private drawNumberSizes() {
     // Empty a little before the spring arrives, so its swing back doesn't show specks.
     const shown = 1 - 1.03 * this.emptied.position;
@@ -222,7 +222,9 @@ export class Motion {
     for (const number of this.numbers) {
       const distance = Math.hypot(number.column - (column ?? number.column), number.row - (row ?? number.row));
       const near = 1 - 2 * distance / Math.hypot(9, 9); // from 1 at the answer to -1 in the farthest corner
-      number.text.style.scale = String(Math.max(0, shown + shown * (1 - shown) * near));
+      // Without elasticity each number changes at an even speed too, for two thirds of the time.
+      const size = this.elastic ? shown + shown * (1 - shown) * near : Math.min(1, 1.5 * shown + 0.25 * (near - 1));
+      number.text.style.scale = String(Math.max(0, size));
     }
   }
 
