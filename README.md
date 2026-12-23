@@ -59,7 +59,7 @@ The look is defined once, and the rest of the code only refers to it.
 - **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme in `src/themes.ts` gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. No other file names a color.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
-- **Quiet things** have two levels: muted text is the text color at 70%, and faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%.
+- **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%.
 - **Movement** is the six springs named at the top of `src/motion.ts`. With the elasticity off, or with reduced motion, they rest at once.
 - **The system is closed.** Tailwind's own colors, radii, weights and text sizes are switched off in `@theme`, so a class from outside the system produces nothing.
 
