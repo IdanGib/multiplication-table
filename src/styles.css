@@ -79,7 +79,7 @@
   /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
   .paper,
   .layout::before,
-  .panel {
+  .panel::before {
     --line: color-mix(in oklab, currentColor 7%, transparent);
     background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-position: var(--paper-x, 0) var(--paper-y, 0);
@@ -92,7 +92,8 @@
   }
 
   /* It runs under a phone's status bar and notch; the content stays clear of them. */
-  .layout::before {
+  .layout::before,
+  .panel::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -161,27 +162,31 @@
       --board: round(down, var(--fit), 11px);
 
       &::before,
-      .panel {
+      .panel::before {
         background-position: round(var(--paper-x), 1px) round(var(--paper-y), 1px);
       }
     }
   }
 
   /* The bar at the top of the screen. It sticks to the edge and has a color of its own, which is how iOS knows to
-     continue it behind the clock of a home screen app. Its borders run under a phone's status bar and notch. */
+     continue the color behind the clock of a home screen app. */
   .panel {
     position: sticky;
     top: 0;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-evenly;
-    margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) 0 calc(-1 * env(safe-area-inset-left, 0px));
-    border: solid transparent;
-    border-width: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
-    border-radius: 0 0 36px 36px;
     padding: 10px 16px;
+    border-radius: 0 0 36px 36px;
     background-color: var(--color-neutral);
+
+    &::before {
+      bottom: 0;
+      border-radius: inherit;
+      background-color: inherit;
+    }
 
     @variant short {
       justify-content: start;
@@ -189,14 +194,14 @@
     }
 
     @variant wide {
-      position: static; /* beside the table, not a bar */
       justify-content: center;
       gap: 6.4cqh;
-      margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-      margin-left: 0;
-      border-bottom-width: env(safe-area-inset-bottom, 0px);
-      border-left-width: 0;
       border-radius: 0;
+
+      &::before {
+        left: 0;
+        bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+      }
     }
   }
 
