@@ -1,0 +1,204 @@
+import { clamp, lashesPath, lidsPath, sheetPath } from "./shapes";
+import { Spring } from "./spring";
+
+export interface Selection { column: number | null; row: number | null; hidden: boolean }
+
+/** Where a finger holds the sheet's far edges, in cells. An axis that isn't being pulled is null. */
+export interface Pull { column: number | null; row: number | null }
+
+const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
+const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of jumping
+const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
+
+/** Every kind of movement. Less damping wobbles for longer. */
+const SPRINGS = {
+  edge: { stiffness: 230, damping: 15 }, // a side of the sheet: one soft overshoot
+  bulge: { stiffness: 300, damping: 9 }, // the sheet's sides bowing in and out: several wobbles
+  slide: { stiffness: 260, damping: 16 }, // a marker moving along its header
+  pop: { stiffness: 420, damping: 17 }, // a marker or the answer appearing
+  squash: { stiffness: 420, damping: 12 }, // an equation tile reacting to a new number
+  blink: { stiffness: 420, damping: 20 }, // the eyelids
+};
+const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiffness, SPRINGS[kind].damping);
+
+/**
+ * Everything that moves: the elastic sheet over the table, its markers, the equation tiles and the eye.
+ * Positions are in cells from the table's inner corner. Frames run only while something is moving.
+ */
+export class Motion {
+  private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
+  private readonly bulge = { x: spring("bulge"), y: spring("bulge") };
+  private readonly column = { at: spring("slide"), size: spring("pop") };
+  private readonly row = { at: spring("slide"), size: spring("pop") };
+  private readonly answerSize = spring("pop");
+  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash") };
+  private readonly lids = spring("blink");
+  private readonly springs = [
+    ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
+    this.answerSize, ...Object.values(this.squash), this.lids,
+  ];
+
+  private readonly parts = {
+    sheet: element("sheet"),
+    columnMarker: element("column-marker"),
+    rowMarker: element("row-marker"),
+    answerMarker: element("answer-marker"),
+    answerDrop: element("answer-drop"),
+    lids: element("lids"),
+    lashes: element("lashes"),
+    pupil: element("pupil"),
+    tiles: { column: element<HTMLElement>("column-tile"), row: element<HTMLElement>("row-tile"), answer: element<HTMLElement>("answer-tile") },
+  };
+
+  private readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private elastic = true;
+  private selection: Selection = { column: null, row: null, hidden: false };
+  private held: Spring[] = [];
+  private frame = 0;
+  private lastTime = 0;
+  private numbersMoved = false;
+
+  /** `numbers` are the table's products, row by row. */
+  constructor(private readonly numbers: { button: HTMLElement; column: number; row: number }[]) {
+    this.reduced.addEventListener("change", this.wake);
+    window.addEventListener("resize", this.wake); // the eye keeps looking at the answer
+    this.draw();
+  }
+
+  /** Without elasticity, or when the device asks for reduced motion, everything moves at once and in whole cells. */
+  get still() {
+    return !this.elastic || this.reduced.matches;
+  }
+
+  setElastic(elastic: boolean) {
+    this.elastic = elastic;
+    this.wake(); // whatever is still moving settles
+  }
+
+  /** Sends everything to where `selection` puts it, or to the finger while the sheet is being pulled. */
+  follow(selection: Selection, pull: Pull) {
+    const { sheet, squash } = this;
+    if (this.still) pull = { column: null, row: null };
+    const column = pull.column ?? selection.column, row = pull.row ?? selection.row;
+    this.aimMarker(this.column, column);
+    this.aimMarker(this.row, row);
+    this.answerSize.target = column && row ? 1 : 0;
+    // With one factor the sheet covers its whole column or row.
+    sheet.left.target = column && !row ? column - 1 : 0;
+    sheet.right.target = column ?? (row ? 10 : 0);
+    sheet.top.target = row && !column ? row - 1 : 0;
+    sheet.bottom.target = row ?? (column ? 10 : 0);
+    this.held = [
+      ...(pull.column ? [sheet.right, this.column.at] : []),
+      ...(pull.row ? [sheet.bottom, this.row.at] : []),
+    ];
+
+    const columnChanged = selection.column !== this.selection.column, rowChanged = selection.row !== this.selection.row;
+    if (columnChanged) squash.column.velocity = 6;
+    if (rowChanged) squash.row.velocity = 6;
+    if (columnChanged || rowChanged || selection.hidden !== this.selection.hidden) squash.answer.velocity = -7;
+    this.lids.target = selection.hidden ? 1 : 0;
+    this.selection = selection;
+    this.wake();
+  }
+
+  private aimMarker(marker: { at: Spring; size: Spring }, factor: number | null) {
+    marker.size.target = factor ? 1 : 0;
+    if (!factor) return;
+    // A marker that isn't showing yet grows in place instead of sliding in from its last spot.
+    if (marker.size.position < 0.05) marker.at.position = factor - 0.5;
+    marker.at.target = factor - 0.5;
+  }
+
+  private readonly wake = () => {
+    if (this.frame) return;
+    this.lastTime = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
+  };
+
+  private readonly tick = (time: number) => {
+    const elapsed = clamp((time - this.lastTime) / 1000, 0, LONGEST_FRAME);
+    this.lastTime = time;
+    if (this.still) {
+      for (const spring of this.springs) spring.rest();
+      this.bulge.x.target = this.bulge.y.target = 0;
+    } else {
+      for (let left = elapsed; left > 0; left -= STEP) this.step(Math.min(STEP, left));
+    }
+    const moving = this.springs.some(spring => spring.moving);
+    if (!moving) for (const spring of this.springs) spring.rest();
+    this.draw();
+    this.frame = moving ? requestAnimationFrame(this.tick) : 0;
+  };
+
+  private step(seconds: number) {
+    const { right, bottom } = this.sheet;
+    // Pulling one way pinches the other sides in, like rubber; they wobble back afterwards.
+    this.bulge.x.target = clamp(-(bottom.velocity * 0.13 + right.velocity * 0.1), -4.5, 4.5);
+    this.bulge.y.target = clamp(-(right.velocity * 0.13 + bottom.velocity * 0.1), -4.5, 4.5);
+    for (const spring of this.springs) spring.step(seconds, this.held.includes(spring));
+  }
+
+  private draw() {
+    this.drawEye(); // reads the layout, so it comes before anything is moved
+    this.drawSheet();
+    this.drawMarkers();
+    for (const name of ["column", "row", "answer"] as const) {
+      const amount = clamp(this.squash[name].position, -0.3, 0.3);
+      this.parts.tiles[name].style.scale = `${1 + amount} ${1 - amount}`;
+    }
+  }
+
+  private drawSheet() {
+    const { sheet, bulge } = this;
+    const left = 10.3 + sheet.left.position * 10, top = 10.3 + sheet.top.position * 10;
+    const right = Math.max(left, 9.7 + sheet.right.position * 10), bottom = Math.max(top, 9.7 + sheet.bottom.position * 10);
+    const width = right - left, height = bottom - top;
+    const x = clamp(bulge.x.position * Math.min(1, height / 40), -width * 0.16, width * 0.16);
+    const y = clamp(bulge.y.position * Math.min(1, width / 40), -height * 0.16, height * 0.16);
+    // Sides that lie along the headers stay straight.
+    this.parts.sheet.setAttribute("d", sheetPath({ left, top, right, bottom },
+      { left: sheet.left.position > 0.3 ? x : 0, top: sheet.top.position > 0.3 ? y : 0, right: x, bottom: y }));
+    this.drawNumbers(x, y);
+  }
+
+  /** The numbers on the sheet ride its wobble. */
+  private drawNumbers(x: number, y: number) {
+    const still = Math.abs(x) < 0.04 && Math.abs(y) < 0.04;
+    if (still && !this.numbersMoved) return;
+    this.numbersMoved = !still;
+    const { left, right, top, bottom } = this.sheet;
+    for (const { button, column, row } of this.numbers) {
+      const across = (column - 0.5) / Math.max(1, right.position), down = (row - 0.5) / Math.max(1, bottom.position);
+      const covered = across <= 1 && down <= 1 && column - 0.5 >= left.position && row - 0.5 >= top.position;
+      button.style.translate = still || !covered ? ""
+        : `${x * across * Math.sin(Math.PI * down) * 0.9}cqw ${y * down * Math.sin(Math.PI * across) * 0.9}cqw`;
+    }
+  }
+
+  private drawMarkers() {
+    const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
+    // Markers stretch along the way they move.
+    const stretch = (velocity: number) => Math.min(0.4, Math.abs(velocity) * 0.016);
+    const size = (spring: Spring) => Math.max(0, spring.position);
+    const along = stretch(column.at.velocity), down = stretch(row.at.velocity);
+    parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
+    parts.rowMarker.setAttribute("transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
+    parts.answerMarker.setAttribute("transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize)})`);
+    const angle = Math.atan2(bottom.velocity, right.velocity) * 180 / Math.PI;
+    const pulled = stretch(Math.hypot(right.velocity, bottom.velocity));
+    parts.answerDrop.setAttribute("transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);
+  }
+
+  private drawEye() {
+    const { parts, lids, answerSize, sheet: { right, bottom } } = this;
+    // The pupil looks at where the answer's marker is about to be drawn. The layout still has it where it was.
+    const table = parts.answerMarker.ownerSVGElement!.getBoundingClientRect(), eye = parts.lids.getBoundingClientRect();
+    const x = table.x + (0.5 + right.position) / 11 * table.width - eye.x - eye.width / 2;
+    const y = table.y + (0.5 + bottom.position) / 11 * table.height - eye.y - eye.height / 2;
+    const distance = Math.hypot(x, y) || 1;
+    parts.pupil.setAttribute("transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
+    parts.lids.setAttribute("d", lidsPath(lids.position));
+    parts.lashes.setAttribute("d", lashesPath(lids.position));
+  }
+}

@@ -1,46 +1,337 @@
 @import "tailwindcss" source(none);
+@import "@fontsource-variable/fredoka";
 
-/* Only these files hold classes (main.ts builds some at runtime), so both builds generate the same, minimal CSS. */
+/* Only these files hold classes, so both builds generate the same, minimal CSS. */
 @source "../index.html";
 @source "../extension/popup.html";
 @source "../privacy.html";
 @source "../extension.html";
+@source "./table.html";
 @source "./main.ts";
+@source "./settings-page.html";
+@source "./settings-page.ts";
 
 @plugin "daisyui" {
   themes: false;
+  include: button, card, link, toggle;
 }
 
-/* The multiplication table's light theme, as on idangib.github.io/multiplication-app.html. */
+/* themes.ts sets primary (the column), secondary (the row), accent (the answer) and neutral (the ground and all text).
+   Every other color is made from the ground here, so a theme is those four values and nothing else. */
 @plugin "daisyui/theme" {
   name: "igtimetable";
   color-scheme: light;
-  --color-base-100: #edf2fa;
-  --color-base-200: #ffffff;
-  --color-base-300: #d9e4f3;
-  --color-base-content: #16264a;
-  --color-primary: #3e7bfa;
-  --color-primary-content: #ffffff;
-  --color-secondary: #7a5af8;
-  --color-secondary-content: #ffffff;
-  --color-accent: #f03e9c;
-  --color-accent-content: #ffffff;
-  --color-neutral: #5e6f91;
+  --color-base-100: #ffffff; /* pages and the table */
+  --color-base-200: color-mix(in oklab, var(--color-neutral) 5%, #ffffff); /* cards and settings rows */
+  --color-base-300: color-mix(in oklab, var(--color-neutral) 15%, #ffffff); /* hairlines */
+  --color-base-content: var(--color-neutral);
+  --color-primary-content: var(--color-neutral);
+  --color-secondary-content: var(--color-neutral);
+  --color-accent-content: var(--color-neutral);
   --color-neutral-content: #ffffff;
-  --color-info: #17a398;
-  --color-info-content: #ffffff;
-  --color-success: #2e9e6b;
-  --color-success-content: #ffffff;
-  --color-warning: #f5a524;
-  --color-warning-content: #2a1a02;
-  --color-error: #e4572e;
-  --color-error-content: #ffffff;
-  --radius-selector: 999px;
-  --radius-field: 0.875rem;
-  --radius-box: 1.125rem;
+  --radius-selector: 999px; /* the switch */
+  --radius-field: 0.875rem; /* buttons */
+  --radius-box: 1.125rem; /* cards, settings rows and framed pictures */
   --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
+}
+
+/* The system is closed: Tailwind's own colors, radii, weights and text sizes are switched off,
+   so a class from outside it produces nothing. */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+
+  --font-sans: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Text styles of the pages. The table sizes its own text from its box. */
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: var(--font-weight-semibold);
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--font-weight: var(--font-weight-semibold);
+  --text-subheading: 1.125rem;
+  --text-subheading--line-height: calc(1.75 / 1.125);
+  --text-subheading--font-weight: var(--font-weight-semibold);
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.625;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625;
+  --text-small: 0.875rem;
+  --text-small--line-height: calc(1.25 / 0.875);
+}
+
+/* The table fits its own box, not the window, so the page and the extension popup share these layouts:
+   the equation above the table, the same but smaller in a short box, and side by side in a wide box. */
+@custom-variant short (@container app (max-height: 680px));
+@custom-variant wide (@container app (min-aspect-ratio: 1/1) and (min-width: 640px));
+
+@layer components {
+  /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
+  .paper,
+  .layout::before,
+  .panel::before {
+    --line: color-mix(in oklab, currentColor 7%, transparent);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-position: var(--paper-x, 0) var(--paper-y, 0);
+    background-size: var(--square, 40px) var(--square, 40px);
+  }
+
+  /* It runs under a phone's status bar and notch; the content stays clear of them. */
+  .layout::before,
+  .panel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) calc(-1 * env(safe-area-inset-bottom, 0px)) calc(-1 * env(safe-area-inset-left, 0px));
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background-origin: content-box;
+  }
+
+  .app {
+    position: relative;
+    container: app / size;
+  }
+
+  /* The settings page covers the table, which keeps its size and its numbers underneath. */
+  #settings {
+    position: absolute;
+    inset: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    outline: none;
+
+    @variant wide {
+      grid-template: 100cqh / 1fr 1.6fr;
+    }
+  }
+
+  #settings:not(:target),
+  .app:has(#settings:target) > :not(#settings) {
+    visibility: hidden;
+  }
+
+  .layout {
+    --fit: min(100cqw - 24px, 100cqh - 330px);
+    --tile: min(16.6cqw, 10cqh, 88px);
+    --eye: max(44px, var(--tile) * 0.74);
+    --margin: 26px; /* below the table, or beside it in a wide box */
+
+    /* The paper's squares are the table's: every number sits in one. */
+    --board: var(--fit);
+    --square: calc(var(--board) / 11);
+    --paper-x: calc((100cqw - var(--board)) / 2);
+    --paper-y: calc(100cqh - var(--margin));
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 100cqh;
+    user-select: none;
+
+    @variant short {
+      --fit: min(100cqw - 24px, 100cqh - 212px);
+      --tile: min(15cqw, 50px);
+      --margin: 14px;
+    }
+
+    @variant wide {
+      --fit: min(100cqh - 56px, 56cqw);
+      --tile: min(5.8cqw, 112px);
+      --margin: max(28px, 3cqw);
+      --paper-x: var(--margin);
+      --paper-y: calc((100cqh - var(--board)) / 2);
+      grid-template: 100cqh / minmax(0, 1fr) auto;
+    }
+
+    /* Squares of whole pixels keep the lines even. Chrome before 125 can't round. */
+    @supports (width: round(down, 1px, 1px)) {
+      --board: round(down, var(--fit), 11px);
+
+      &::before,
+      .panel::before {
+        background-position: round(var(--paper-x), 1px) round(var(--paper-y), 1px);
+      }
+    }
+  }
+
+  .panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    padding: 10px 16px;
+
+    &::before {
+      bottom: 0;
+      border-radius: 0 0 36px 36px;
+      background-color: var(--color-neutral);
+    }
+
+    @variant short {
+      justify-content: start;
+
+      &::before {
+        border-radius: 0 0 24px 24px;
+      }
+    }
+
+    @variant wide {
+      justify-content: center;
+      gap: 6.4cqh;
+
+      &::before {
+        left: 0;
+        bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+        border-radius: 0;
+      }
+    }
+  }
+
+  /* In the top right corner of the panel: to the settings page, and back from it. */
+  .round-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    padding: 10px;
+    border-radius: 50%;
+    background: color-mix(in oklab, currentColor 15%, transparent);
+
+    &:hover {
+      background: color-mix(in oklab, currentColor 30%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    @variant wide {
+      top: 16px;
+      right: 16px;
+    }
+  }
+
+  .title {
+    font-size: 30px;
+    line-height: 44px; /* level with the round button */
+    font-weight: var(--font-weight-semibold);
+
+    @variant short {
+      font-size: 24px;
+    }
+
+    @variant wide {
+      font-size: max(26px, 3cqw);
+      line-height: 1;
+    }
+  }
+
+  .equation {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--tile) * 0.12);
+    font-size: calc(var(--tile) * 0.78);
+    line-height: 1;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: calc(var(--tile) * 1.12);
+    height: var(--tile);
+    border-radius: calc(var(--tile) * 0.3);
+  }
+
+  #answer-tile {
+    width: calc(var(--tile) * 1.66);
+    cursor: pointer;
+  }
+
+  .sign {
+    width: calc(var(--tile) * 0.46);
+    text-align: center;
+    translate: 0 -5%;
+  }
+
+  /* As wide as the equation, whatever its text. The empty first column centers the text beside the eye. */
+  .caption {
+    display: grid;
+    grid-template-columns: var(--eye) minmax(0, 1fr) var(--eye);
+    align-items: center;
+    column-gap: calc(var(--tile) * 0.12);
+    width: 0;
+    min-width: 100%;
+    min-height: calc(var(--tile) * 0.84);
+    font-size: max(16px, var(--tile) * 0.33);
+  }
+
+  .field {
+    display: grid;
+    place-items: center;
+    overflow: clip; /* a sheet bouncing past the edge never adds a scrollbar */
+    padding: 20px 0 var(--margin);
+
+    @variant short {
+      padding: 12px 0 var(--margin);
+    }
+
+    @variant wide {
+      padding: 0 var(--margin);
+    }
+  }
+
+  .board {
+    position: relative;
+    container-type: inline-size;
+    width: var(--board);
+    height: var(--board);
+    touch-action: none;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    > svg {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    button {
+      border-radius: 30%;
+      font-size: 4.4cqw;
+      line-height: 1;
+      cursor: inherit;
+
+      &:focus-visible {
+        outline: 0.7cqw solid currentColor;
+        outline-offset: -0.7cqw;
+      }
+    }
+
+    .header {
+      font-size: 4.8cqw;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .corner {
+      font-size: 7cqw;
+      cursor: pointer;
+    }
+  }
 }

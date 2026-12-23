@@ -2,36 +2,66 @@
 
 **[Open the web app](https://idangib.github.io/multiplication-table/)** · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
-The interactive multiplication table (לוח הכפל) from [idangib.github.io/multiplication-app.html](https://idangib.github.io/multiplication-app.html), on its own: the 11×11 board and the live equation under it, with the same theme, hover and keyboard previews, selection rules and bounce animations. The quiz, its dialogs, confetti, characters and analytics are not included.
+An interactive multiplication table (לוח הכפל) for young readers. The answer is an elastic sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and a settings page turns the elasticity off and changes the colors.
 
-Changes from the original, for young readers: faded numbers and the × / = signs at 65% (4.6:1 contrast instead of 2.3:1), the × corner works as a clear button, a hint line under the equation says what to do next, and the answer in the equation is highlighted in the same amber as its cell.
-
-Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies.
+Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), is bundled, so nothing loads from other sites.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Page markup: title, board container, equation line |
+| `index.html` | The web page around the table |
 | `extension.html` | Share page for the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
-| `src/main.ts` | Builds the board and handles hover/focus previews, selection, clearing and the equation |
-| `src/styles.css` | Tailwind import, daisyUI plugin and the `igtimetable` theme; lists the files Tailwind scans |
-| `extension/` | Chrome extension: `popup.html` (the table at 400 px), `popup.ts` (opening animation) and `public/manifest.json` |
+| `src/table.html` | The table's markup, shared by the page and the extension |
+| `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
+| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
+| `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
+| `src/themes.ts` | Every color theme: its name and its four colors |
+| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
+| `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
+| `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
+| `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
+| `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
+| `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
 
 ## Behavior
 
-- Hovering or keyboard-focusing a column or row header previews it; clicking selects it and keeps the other axis. Selecting another header replaces only that factor.
-- Clicking a product selects both its factors. Clicking the highlighted intersection, the × corner, or anywhere outside the highlighted row, column and headers, clears the selection.
-- Active headers and the intersection scale up with a 360 ms elastic bounce (60 ms debounce on hover); reduced-motion users get the static scale.
-- Unrelated products fade to 65% opacity while a factor is selected.
-- The × corner clears the selection (click or keyboard); it is disabled while nothing is selected.
-- A hint under the equation guides each step: pick a number on top and on the side, then press × to start over.
-- The answer in the equation sits on the same amber as the selected cell.
+- Pulling across the table stretches the sheet to the finger or pointer and picks both factors. Pulling along a header changes only its own factor. Past the table's edges the sheet resists, then springs back.
+- Tapping a number in the table picks both its factors. Tapping a header picks its factor and keeps the other; with one factor, the sheet covers that whole column or row.
+- The × corner clears the selection.
+- The line under the equation says what to do next, then describes the answer ("8 שורות, 7 בכל שורה").
+- The eye button, or a tap on the answer itself, hides the answer and shows it again. It stays hidden for the next numbers too, in the equation, on the table and for screen readers.
+- Every number is a button, so the keyboard and screen readers can do everything that pulling does.
+- All movement runs on damped springs and stops when they settle. With reduced motion, or with the elasticity turned off in the settings, everything moves at once and in whole cells.
+- The round button in the top right corner opens the settings page (`#settings`), with the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
+- Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
+- The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
+
+## Colors
+
+`src/themes.ts` holds every theme. Each has an id, a Hebrew name and four colors: the column, the row, the answer, and the ground, which also colors all text.
+
+- To change a color, edit it there.
+- To add or remove a theme, add or remove its line. The settings page follows.
+- To change the default, move its line to the top.
+
+The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
+
+## Design system
+
+The look is defined once, and the rest of the code only refers to it.
+
+- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme in `src/themes.ts` gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. No other file names a color.
+- **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
+- **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
+- **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%.
+- **Movement** is the six springs named at the top of `src/motion.ts`. With the elasticity off, or with reduced motion, they rest at once.
+- **The system is closed.** Tailwind's own colors, radii, weights and text sizes are switched off in `@theme`, so a class from outside the system produces nothing.
 
 ## Develop
 
@@ -50,7 +80,7 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Chrome extension
 
-A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the title, the card, a diagonal ripple of cells from the × corner, then the equation and hint. Reduced motion shows it at once.
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the equation drops in while the cells ripple diagonally from the × corner. Reduced motion shows it at once.
 
 ```bash
 npm run build:extension     # builds dist-extension/
