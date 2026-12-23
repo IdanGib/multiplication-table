@@ -79,7 +79,7 @@
   /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
   .paper,
   .layout::before,
-  .panel::before {
+  .panel {
     --line: color-mix(in oklab, currentColor 7%, transparent);
     background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-position: var(--paper-x, 0) var(--paper-y, 0);
@@ -92,8 +92,7 @@
   }
 
   /* It runs under a phone's status bar and notch; the content stays clear of them. */
-  .layout::before,
-  .panel::before {
+  .layout::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -162,52 +161,42 @@
       --board: round(down, var(--fit), 11px);
 
       &::before,
-      .panel::before {
+      .panel {
         background-position: round(var(--paper-x), 1px) round(var(--paper-y), 1px);
       }
     }
   }
 
+  /* The bar at the top of the screen. It sticks to the edge and has a color of its own, which is how iOS knows to
+     continue it behind the clock of a home screen app. Its borders run under a phone's status bar and notch. */
   .panel {
-    position: relative;
-    isolation: isolate;
+    position: sticky;
+    top: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-evenly;
+    margin: calc(-1 * env(safe-area-inset-top, 0px)) calc(-1 * env(safe-area-inset-right, 0px)) 0 calc(-1 * env(safe-area-inset-left, 0px));
+    border: solid transparent;
+    border-width: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+    border-radius: 0 0 36px 36px;
     padding: 10px 16px;
-
-    /* iOS fades the top of a home screen app into a pale status bar. The bar takes the panel's color instead when the
-       panel is sticky and has a color itself. It never moves, and the color stays inside its rounded corners. */
-    @media (display-mode: standalone) {
-      position: sticky;
-      top: 0;
-      background: var(--color-neutral) content-box;
-    }
-
-    &::before {
-      bottom: 0;
-      border-radius: 0 0 36px 36px;
-      background-color: var(--color-neutral);
-    }
+    background-color: var(--color-neutral);
 
     @variant short {
       justify-content: start;
-
-      &::before {
-        border-radius: 0 0 24px 24px;
-      }
+      border-radius: 0 0 24px 24px;
     }
 
     @variant wide {
+      position: static; /* beside the table, not a bar */
       justify-content: center;
       gap: 6.4cqh;
-
-      &::before {
-        left: 0;
-        bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-        border-radius: 0;
-      }
+      margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+      margin-left: 0;
+      border-bottom-width: env(safe-area-inset-bottom, 0px);
+      border-left-width: 0;
+      border-radius: 0;
     }
   }
 
