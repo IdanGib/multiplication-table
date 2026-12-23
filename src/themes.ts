@@ -9,7 +9,7 @@ interface Theme {
   column: string;
   row: string;
   answer: string;
-  /** The panel, the markers and all text. Text needs a contrast of at least 4.5 on the three colors before it. */
+  /** The panel, the markers and all text. Text needs a contrast of at least 4.5 on the three colors before it; the build checks. */
   ground: string;
 }
 

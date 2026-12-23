@@ -1,11 +1,13 @@
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-import { THEMES, themeStyle } from "./src/themes";
+import { THEMES, themeStyle } from "./src/themes.ts";
+import { themeLimits } from "./vite.theme-limits.ts";
 
 export default defineConfig({
   plugins: [
     tailwindcss(),
+    themeLimits(),
     {
       // Pages start in the default theme, and keep it without JavaScript.
       name: "default-theme",

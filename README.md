@@ -24,6 +24,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
+| `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
@@ -48,7 +49,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - To add or remove a theme, add or remove its line. The settings page follows.
 - To change the default, move its line to the top.
 
-Check that the ground has a contrast of at least 4.5 on the other three colors. Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
+The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
 
 ## Design system
 
