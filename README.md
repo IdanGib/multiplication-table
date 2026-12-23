@@ -41,6 +41,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - All movement runs on damped springs and stops when they settle. With the elasticity turned off in the settings, the springs have just enough damping not to bounce: everything sets off just as fast, keeps the speed it already has and lands softly. Nothing bulges or stretches. With reduced motion, everything moves at once and in whole cells.
 - The round button in the top right corner opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
+- As an app on an iPhone's home screen, the status bar takes the color of the panel under it, in every theme.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
 
 ## Colors

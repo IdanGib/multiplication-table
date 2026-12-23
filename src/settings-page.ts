@@ -15,11 +15,13 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
   const elastic = form.elements.namedItem("elastic") as HTMLInputElement;
   const theme = form.elements.namedItem("theme") as RadioNodeList;
+  const panel = document.querySelector<HTMLElement>("#settings .panel")!;
   const browserBar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'); // not in the extension popup
 
   const apply = (settings: Settings) => {
     applyTheme(settings);
     if (browserBar) browserBar.content = findTheme(settings.theme).ground;
+    panel.replaceWith(panel); // iOS colors a home screen app's status bar like the panel, but only looks when one is added
     motion.elastic = settings.elastic;
   };
 

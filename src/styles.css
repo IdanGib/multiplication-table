@@ -177,6 +177,14 @@
     justify-content: space-evenly;
     padding: 10px 16px;
 
+    /* iOS fades the top of a home screen app into a pale status bar. The bar takes the panel's color instead when the
+       panel is sticky and has a color itself. It never moves, and the color stays inside its rounded corners. */
+    @media (display-mode: standalone) {
+      position: sticky;
+      top: 0;
+      background: var(--color-neutral) content-box;
+    }
+
     &::before {
       bottom: 0;
       border-radius: 0 0 36px 36px;
