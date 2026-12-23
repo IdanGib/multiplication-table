@@ -11,7 +11,7 @@ function enter(element: Element, from: Keyframe, duration: number, delay = 0) {
 
 if (!motion.still) {
   enter(main.querySelector(".panel")!, { transform: "translateY(-14px)" }, 380);
-  main.querySelectorAll(".panel .equation > *, .caption > *").forEach((part, index) => {
+  main.querySelectorAll(".equation > *, .caption > *").forEach((part, index) => {
     enter(part, { transform: "scale(0.6)" }, 300, 120 + index * 40);
   });
   enter(main.querySelector(".board > svg")!, { transform: "scale(0.96)" }, 420, 40);

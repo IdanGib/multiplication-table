@@ -1,19 +1,11 @@
 // The settings page: the elasticity switch and the color themes.
 import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
-import { findTheme, THEMES, themeStyle } from "./themes";
+import { findTheme, THEMES } from "./themes";
 
-/** A choice in its own colors, with a small equation like the one above the table. */
-const themeOption = (theme: typeof THEMES[number]) => `
-  <label data-theme="igtimetable" style="${themeStyle(theme)}" class="flex cursor-pointer items-center justify-between gap-3 rounded-box bg-neutral px-4 py-2 font-medium text-neutral-content outline-offset-2 outline-neutral has-checked:outline-3 has-focus-visible:outline-5">
-    <input type="radio" name="theme" value="${theme.id}" class="sr-only" />
-    ${theme.name}
-    <span class="equation [--tile:1.75rem]" dir="ltr" aria-hidden="true">
-      <span class="tile bg-primary text-primary-content">7</span><span class="sign">×</span>
-      <span class="tile bg-secondary text-secondary-content">8</span><span class="sign">=</span>
-      <span class="tile answer bg-accent text-accent-content">56</span>
-    </span>
-  </label>`;
+/** A circle in the theme's row and answer colors, the two that tell the themes apart best. A ring marks the chosen one. */
+const themeOption = ({ id, name, row, answer }: typeof THEMES[number]) => `
+  <input type="radio" name="theme" value="${id}" aria-label="${name}" title="${name}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
 
 /** Adds the settings page to `app`, and calls `onChange` with the saved settings and after every change. */
 export function addSettingsPage(app: HTMLElement, onChange: (settings: Settings) => void) {

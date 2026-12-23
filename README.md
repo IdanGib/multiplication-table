@@ -37,7 +37,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. It stays hidden for the next numbers too, in the equation, on the table and for screen readers.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. With reduced motion, or with the elasticity turned off in the settings, everything moves at once and in whole cells.
-- The round button in the top right corner opens the settings page (`#settings`), with the elasticity switch and the color themes. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
+- The round button in the top right corner opens the settings page (`#settings`), with the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
 
 ## Colors
