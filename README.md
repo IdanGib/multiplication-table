@@ -37,8 +37,8 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - The line under the equation says what to do next, then describes the answer ("8 שורות, 7 בכל שורה").
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. It stays hidden for the next numbers too, in the equation, on the table and for screen readers.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
-- All movement runs on damped springs and stops when they settle. With the elasticity turned off in the settings, everything glides to its place instead: nothing bounces, bulges or stretches. With reduced motion, everything moves at once and in whole cells.
-- The round button in the top right corner opens the settings page (`#settings`), with the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
+- All movement runs on damped springs and stops when they settle. With the elasticity turned off in the settings, everything glides to its place in 0.3 seconds instead, with a soft start and a clean stop: nothing bounces, bulges or stretches. With reduced motion, everything moves at once and in whole cells.
+- The round button in the top right corner opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
 
@@ -60,7 +60,7 @@ The look is defined once, and the rest of the code only refers to it.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
 - **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%.
-- **Movement** is the six springs named at the top of `src/motion.ts`. With the elasticity off, the same springs glide to their targets without bouncing. With reduced motion they rest at once.
+- **Movement** is the seven springs named at the top of `src/motion.ts`. With the elasticity off, the same springs glide to their targets without bouncing. With reduced motion they rest at once.
 - **The system is closed.** Tailwind's own colors, radii, weights and text sizes are switched off in `@theme`, so a class from outside the system produces nothing.
 
 ## Develop

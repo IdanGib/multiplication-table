@@ -1,4 +1,4 @@
-import { clamp, lashesPath, lidsPath, sheetPath } from "./shapes";
+import { clamp, headPath, lashesPath, lidsPath, shaftPath, sheetPath } from "./shapes";
 import { Spring } from "./spring";
 
 export interface Selection { column: number | null; row: number | null; hidden: boolean }
@@ -16,13 +16,14 @@ const SPRINGS = {
   bulge: { stiffness: 300, damping: 9 }, // the sheet's sides bowing in and out: several wobbles
   slide: { stiffness: 260, damping: 16 }, // a marker moving along its header
   pop: { stiffness: 420, damping: 17 }, // a marker or the answer appearing
-  squash: { stiffness: 420, damping: 12 }, // an equation tile reacting to a new number
+  squash: { stiffness: 420, damping: 12 }, // an equation tile reacting to a new number, or the settings button to a press
   blink: { stiffness: 420, damping: 20 }, // the eyelids
+  spin: { stiffness: 150, damping: 16 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing
 };
 const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiffness, SPRINGS[kind].damping);
 
 /**
- * Everything that moves: the elastic sheet over the table, its markers, the equation tiles and the eye.
+ * Everything that moves: the elastic sheet over the table, its markers, the equation tiles, the eye and the settings button.
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
@@ -34,11 +35,12 @@ export class Motion {
   private readonly column = { at: spring("slide"), size: spring("pop") };
   private readonly row = { at: spring("slide"), size: spring("pop") };
   private readonly answerSize = spring("pop");
-  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash") };
+  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash"), settings: spring("squash") };
   private readonly lids = spring("blink");
+  private readonly settingsIcon = spring("spin");
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
-    this.answerSize, ...Object.values(this.squash), this.lids,
+    this.answerSize, ...Object.values(this.squash), this.lids, this.settingsIcon,
   ];
 
   private readonly parts = {
@@ -50,7 +52,15 @@ export class Motion {
     lids: element("lids"),
     lashes: element("lashes"),
     pupil: element("pupil"),
-    tiles: { column: element<HTMLElement>("column-tile"), row: element<HTMLElement>("row-tile"), answer: element<HTMLElement>("answer-tile") },
+    settingsIcon: element("settings-icon"),
+    shaft: element("shaft"),
+    head: element("head"),
+    squashed: {
+      column: element<HTMLElement>("column-tile"),
+      row: element<HTMLElement>("row-tile"),
+      answer: element<HTMLElement>("answer-tile"),
+      settings: element<HTMLElement>("settings-button"),
+    },
   };
 
   private readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -99,6 +109,21 @@ export class Motion {
     this.wake();
   }
 
+  /** Turns the settings button's dots into the arrow back to the table, or back into dots. */
+  turnSettingsIcon(toArrow: boolean) {
+    const target = toArrow ? 1 : 0;
+    if (this.settingsIcon.target === target) return;
+    this.settingsIcon.target = target;
+    this.squash.settings.velocity = 6;
+    this.wake();
+  }
+
+  /** Puts everything in its place without moving there. */
+  settle() {
+    for (const spring of this.springs) spring.rest();
+    this.draw();
+  }
+
   /** How far the sheet's edge follows a finger. Past the table's edges an elastic sheet resists, and a plain one stops. */
   private reach(edge: number | null) {
     if (edge === null || this.still) return null;
@@ -133,8 +158,8 @@ export class Motion {
       }
     }
     const moving = this.springs.some(spring => spring.moving);
-    if (!moving) for (const spring of this.springs) spring.rest();
-    this.draw();
+    if (moving) this.draw();
+    else this.settle();
     this.frame = moving ? requestAnimationFrame(this.tick) : 0;
   };
 
@@ -150,9 +175,10 @@ export class Motion {
     this.drawEye(); // reads the layout, so it comes before anything is moved
     this.drawSheet();
     this.drawMarkers();
-    for (const name of ["column", "row", "answer"] as const) {
+    this.drawSettingsIcon();
+    for (const name of ["column", "row", "answer", "settings"] as const) {
       const amount = clamp(this.squash[name].position, -0.3, 0.3);
-      this.parts.tiles[name].style.scale = `${1 + amount} ${1 - amount}`;
+      this.parts.squashed[name].style.scale = `${1 + amount} ${1 - amount}`;
     }
   }
 
@@ -185,8 +211,8 @@ export class Motion {
 
   private drawMarkers() {
     const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
-    // Markers stretch along the way they move.
-    const stretch = (velocity: number) => Math.min(0.4, Math.abs(velocity) * 0.016);
+    // Elastic markers stretch along the way they move.
+    const stretch = (velocity: number) => this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
     const size = (spring: Spring) => Math.max(0, spring.position);
     const along = stretch(column.at.velocity), down = stretch(row.at.velocity);
     parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
@@ -207,5 +233,15 @@ export class Motion {
     parts.pupil.setAttribute("transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
     parts.lids.setAttribute("d", lidsPath(lids.position));
     parts.lashes.setAttribute("d", lashesPath(lids.position));
+  }
+
+  /** The dots whirl three quarters of a turn, in the colors of the column and the row until they meet as an arrow. */
+  private drawSettingsIcon() {
+    const { parts, settingsIcon: { position: turned } } = this;
+    parts.shaft.setAttribute("d", shaftPath(turned));
+    parts.head.setAttribute("d", headPath(turned));
+    parts.settingsIcon.setAttribute("transform", `rotate(${-270 * turned})`);
+    parts.settingsIcon.setAttribute("stroke-width", String(5.2 - 2.6 * turned));
+    parts.settingsIcon.style.setProperty("--tint", `${clamp(4 * turned * (1 - turned), 0, 1) * 100}%`);
   }
 }
