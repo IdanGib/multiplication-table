@@ -185,8 +185,8 @@ export class Motion {
 
   private drawMarkers() {
     const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
-    // Markers stretch along the way they move.
-    const stretch = (velocity: number) => Math.min(0.4, Math.abs(velocity) * 0.016);
+    // Elastic markers stretch along the way they move.
+    const stretch = (velocity: number) => this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
     const size = (spring: Spring) => Math.max(0, spring.position);
     const along = stretch(column.at.velocity), down = stretch(row.at.velocity);
     parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
