@@ -51,6 +51,7 @@ export class Motion {
   };
 
   private readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private elastic = true;
   private selection: Selection = { column: null, row: null, hidden: false };
   private held: Spring[] = [];
   private frame = 0;
@@ -64,9 +65,20 @@ export class Motion {
     this.draw();
   }
 
+  /** Without elasticity, or when the device asks for reduced motion, everything moves at once and in whole cells. */
+  get still() {
+    return !this.elastic || this.reduced.matches;
+  }
+
+  setElastic(elastic: boolean) {
+    this.elastic = elastic;
+    this.wake(); // whatever is still moving settles
+  }
+
   /** Sends everything to where `selection` puts it, or to the finger while the sheet is being pulled. */
   follow(selection: Selection, pull: Pull) {
     const { sheet, squash } = this;
+    if (this.still) pull = { column: null, row: null };
     const column = pull.column ?? selection.column, row = pull.row ?? selection.row;
     this.aimMarker(this.column, column);
     this.aimMarker(this.row, row);
@@ -107,7 +119,7 @@ export class Motion {
   private readonly tick = (time: number) => {
     const elapsed = clamp((time - this.lastTime) / 1000, 0, LONGEST_FRAME);
     this.lastTime = time;
-    if (this.reduced.matches) {
+    if (this.still) {
       for (const spring of this.springs) spring.rest();
       this.bulge.x.target = this.bulge.y.target = 0;
     } else {
