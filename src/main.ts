@@ -77,7 +77,7 @@ function render() {
     if (c && r) {
       const isAnswer = c === column && r === row;
       const covered = complete ? c <= column && r <= row : c === column || r === row;
-      button.className = covered ? "font-semibold" : column || row ? "opacity-65" : "";
+      button.className = covered ? "font-semibold" : column || row ? "text-base-content/70" : "";
       button.ariaLabel = `טור ${c}, שורה ${r}` + (isAnswer && hidden ? "" : `, ${c * r}`);
       button.ariaPressed = String(isAnswer);
     } else if (c || r) {

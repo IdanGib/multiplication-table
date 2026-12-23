@@ -14,42 +14,60 @@
   include: button, card, link;
 }
 
-/* Column blue and row yellow mix into the green answer, on navy. */
+/* Column blue and row yellow mix into the green answer, on navy. Navy is also the only text color on
+   white and on the three bright colors. The theme holds only what the app uses. */
 @plugin "daisyui/theme" {
   name: "igtimetable";
   color-scheme: light;
-  --color-base-100: #ffffff;
-  --color-base-200: #f2f6fa;
-  --color-base-300: #d9e2ec;
-  --color-base-content: #0f2540;
-  --color-primary: #38c6f4;
-  --color-primary-content: #0f2540;
-  --color-secondary: #ffd83a;
-  --color-secondary-content: #0f2540;
-  --color-accent: #3fd284;
-  --color-accent-content: #0f2540;
-  --color-neutral: #0f2540;
+  --color-base-100: #ffffff; /* pages and the table */
+  --color-base-200: #f2f6fa; /* cards */
+  --color-base-300: #d9e2ec; /* hairlines */
+  --color-base-content: var(--color-neutral);
+  --color-primary: #38c6f4; /* the column */
+  --color-primary-content: var(--color-neutral);
+  --color-secondary: #ffd83a; /* the row */
+  --color-secondary-content: var(--color-neutral);
+  --color-accent: #3fd284; /* the answer */
+  --color-accent-content: var(--color-neutral);
+  --color-neutral: #0f2540; /* navy: the panel, the markers and all text */
   --color-neutral-content: #ffffff;
-  --color-info: #38c6f4;
-  --color-info-content: #0f2540;
-  --color-success: #3fd284;
-  --color-success-content: #0f2540;
-  --color-warning: #ffd83a;
-  --color-warning-content: #0f2540;
-  --color-error: #e4572e;
-  --color-error-content: #ffffff;
-  --radius-selector: 999px;
-  --radius-field: 0.875rem;
-  --radius-box: 1.125rem;
-  --size-selector: 0.25rem;
+  --radius-field: 0.875rem; /* buttons */
+  --radius-box: 1.125rem; /* cards and framed pictures */
   --size-field: 0.25rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 }
 
+/* The system is closed: Tailwind's own colors, radii, weights and text sizes are switched off,
+   so a class from outside it produces nothing. */
 @theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+
   --font-sans: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Text styles of the pages. The table sizes its own text from its box. */
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: var(--font-weight-semibold);
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--font-weight: var(--font-weight-semibold);
+  --text-subheading: 1.125rem;
+  --text-subheading--line-height: calc(1.75 / 1.125);
+  --text-subheading--font-weight: var(--font-weight-semibold);
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.625;
+  --text-body: 1rem;
+  --text-body--line-height: 1.625;
+  --text-small: 0.875rem;
+  --text-small--line-height: calc(1.25 / 0.875);
 }
 
 /* The table fits its own box, not the window, so the page and the extension popup share these layouts:
@@ -126,7 +144,7 @@
   .title {
     font-size: 30px;
     line-height: 1;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 
     @variant short {
       display: none;
@@ -144,7 +162,7 @@
     gap: calc(var(--tile) * 0.12);
     font-size: calc(var(--tile) * 0.78);
     line-height: 1;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
   }
 
   .tile {
@@ -213,7 +231,7 @@
     }
 
     button {
-      border-radius: 28%;
+      border-radius: 30%;
       font-size: 4.4cqw;
       line-height: 1;
       cursor: inherit;
@@ -226,7 +244,7 @@
 
     .header {
       font-size: 4.8cqw;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
     }
 
     .corner {

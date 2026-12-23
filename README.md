@@ -17,7 +17,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
 | `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
-| `src/styles.css` | Tailwind import, the `igtimetable` theme and the table's three layouts; lists the files Tailwind scans |
+| `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
@@ -34,6 +34,18 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. With reduced motion everything moves at once.
 - The table fits its own box: the equation above the table, the same without the title in a short box, or side by side in a wide one.
+
+## Design system
+
+The look is defined once, and the rest of the code only refers to it.
+
+- **Color and corners** are the `igtimetable` theme in `src/styles.css`: blue for the column, yellow for the row, green for the answer, and navy for the panel, the markers and all text, on white. Navy is written once and every text color points at it.
+- **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
+- **Quiet things** have two levels: muted text is the text color at 70%, and faint marks (the grid on the sheet, the hidden answer's tile) are at 15%.
+- **Movement** is the six springs named at the top of `src/motion.ts`.
+- **The system is closed.** Tailwind's own colors, radii, weights and text sizes are switched off in `@theme`, so a class from outside the system produces nothing.
+
+`theme-color` in `index.html` and the two colors in `public/manifest.webmanifest` repeat navy, because they can't read the stylesheet. Change them together with `--color-neutral`. The icons and store images follow the same colors ([branding/README.md](branding/README.md)).
 
 ## Develop
 

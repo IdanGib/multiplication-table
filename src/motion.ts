@@ -10,18 +10,29 @@ const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
 const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of jumping
 const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
+/** Every kind of movement. Less damping wobbles for longer. */
+const SPRINGS = {
+  edge: { stiffness: 230, damping: 15 }, // a side of the sheet: one soft overshoot
+  bulge: { stiffness: 300, damping: 9 }, // the sheet's sides bowing in and out: several wobbles
+  slide: { stiffness: 260, damping: 16 }, // a marker moving along its header
+  pop: { stiffness: 420, damping: 17 }, // a marker or the answer appearing
+  squash: { stiffness: 420, damping: 12 }, // an equation tile reacting to a new number
+  blink: { stiffness: 420, damping: 20 }, // the eyelids
+};
+const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiffness, SPRINGS[kind].damping);
+
 /**
  * Everything that moves: the elastic sheet over the table, its markers, the equation tiles and the eye.
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
-  private readonly sheet = { left: new Spring(0, 230, 15), right: new Spring(0, 230, 15), top: new Spring(0, 230, 15), bottom: new Spring(0, 230, 15) };
-  private readonly bulge = { x: new Spring(0, 300, 9), y: new Spring(0, 300, 9) };
-  private readonly column = { at: new Spring(0, 260, 16), size: new Spring(0, 420, 17) };
-  private readonly row = { at: new Spring(0, 260, 16), size: new Spring(0, 420, 17) };
-  private readonly answerSize = new Spring(0, 420, 17);
-  private readonly squash = { column: new Spring(0, 420, 12), row: new Spring(0, 420, 12), answer: new Spring(0, 420, 12) };
-  private readonly lids = new Spring(0, 420, 20);
+  private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
+  private readonly bulge = { x: spring("bulge"), y: spring("bulge") };
+  private readonly column = { at: spring("slide"), size: spring("pop") };
+  private readonly row = { at: spring("slide"), size: spring("pop") };
+  private readonly answerSize = spring("pop");
+  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash") };
+  private readonly lids = spring("blink");
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
     this.answerSize, ...Object.values(this.squash), this.lids,
