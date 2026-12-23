@@ -20,7 +20,8 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
   const button = document.createElement("button");
   button.type = "button";
   if (row && column) {
-    button.textContent = String(row * column);
+    // The number is an element of its own, so it can move and shrink while its button stays in place.
+    button.innerHTML = `<span class="block">${row * column}</span>`;
   } else if (row || column) {
     button.textContent = String(row || column);
     button.className = "header";
@@ -36,7 +37,8 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
 });
 document.querySelector("#cells")!.append(...cells.map(({ button }) => button));
 
-export const motion = new Motion(cells.filter(({ column, row }) => column && row));
+export const motion = new Motion(cells.filter(({ column, row }) => column && row)
+  .map(({ button, column, row }) => ({ text: button.firstElementChild as HTMLElement, column, row })));
 let selection: Selection = { column: null, row: null, hidden: false };
 let pull: Pull = { column: null, row: null };
 
@@ -76,11 +78,10 @@ function render() {
 
   for (const { button, column: c, row: r } of cells) {
     if (c && r) {
-      const isAnswer = c === column && r === row;
       const covered = complete ? c <= column && r <= row : c === column || r === row;
       button.className = covered ? "font-semibold" : column || row ? "text-base-content/70" : "";
-      button.ariaLabel = `טור ${c}, שורה ${r}` + (isAnswer && hidden ? "" : `, ${c * r}`);
-      button.ariaPressed = String(isAnswer);
+      button.ariaLabel = `טור ${c}, שורה ${r}` + (hidden ? "" : `, ${c * r}`);
+      button.ariaPressed = String(c === column && r === row);
     } else if (c || r) {
       button.ariaPressed = String(c ? c === column : r === row);
     }
