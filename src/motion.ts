@@ -3,7 +3,7 @@ import { Spring } from "./spring";
 
 export interface Selection { column: number | null; row: number | null; hidden: boolean }
 
-/** Where a finger holds the sheet's far edges, in cells. An axis that isn't being pulled is null. */
+/** Where a finger pulls the sheet's far edges to, in cells. An axis that isn't being pulled is null. */
 export interface Pull { column: number | null; row: number | null }
 
 const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
@@ -26,6 +26,9 @@ const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiff
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
+  /** Without elasticity everything glides to its place: nothing bounces, bulges or stretches. */
+  elastic = true;
+
   private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
   private readonly bulge = { x: spring("bulge"), y: spring("bulge") };
   private readonly column = { at: spring("slide"), size: spring("pop") };
@@ -51,7 +54,6 @@ export class Motion {
   };
 
   private readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  private elastic = true;
   private selection: Selection = { column: null, row: null, hidden: false };
   private held: Spring[] = [];
   private frame = 0;
@@ -65,21 +67,16 @@ export class Motion {
     this.draw();
   }
 
-  /** Without elasticity, or when the device asks for reduced motion, everything moves at once and in whole cells. */
+  /** When the device asks for reduced motion, everything moves at once and in whole cells. */
   get still() {
-    return !this.elastic || this.reduced.matches;
-  }
-
-  setElastic(elastic: boolean) {
-    this.elastic = elastic;
-    this.wake(); // whatever is still moving settles
+    return this.reduced.matches;
   }
 
   /** Sends everything to where `selection` puts it, or to the finger while the sheet is being pulled. */
   follow(selection: Selection, pull: Pull) {
     const { sheet, squash } = this;
-    if (this.still) pull = { column: null, row: null };
-    const column = pull.column ?? selection.column, row = pull.row ?? selection.row;
+    const pulledColumn = this.reach(pull.column), pulledRow = this.reach(pull.row);
+    const column = pulledColumn ?? selection.column, row = pulledRow ?? selection.row;
     this.aimMarker(this.column, column);
     this.aimMarker(this.row, row);
     this.answerSize.target = column && row ? 1 : 0;
@@ -89,8 +86,8 @@ export class Motion {
     sheet.top.target = row && !column ? row - 1 : 0;
     sheet.bottom.target = row ?? (column ? 10 : 0);
     this.held = [
-      ...(pull.column ? [sheet.right, this.column.at] : []),
-      ...(pull.row ? [sheet.bottom, this.row.at] : []),
+      ...(pulledColumn ? [sheet.right, this.column.at] : []),
+      ...(pulledRow ? [sheet.bottom, this.row.at] : []),
     ];
 
     const columnChanged = selection.column !== this.selection.column, rowChanged = selection.row !== this.selection.row;
@@ -100,6 +97,13 @@ export class Motion {
     this.lids.target = selection.hidden ? 1 : 0;
     this.selection = selection;
     this.wake();
+  }
+
+  /** How far the sheet's edge follows a finger. Past the table's edges an elastic sheet resists, and a plain one stops. */
+  private reach(edge: number | null) {
+    if (edge === null || this.still) return null;
+    const inside = clamp(edge, 1, 10);
+    return this.elastic ? inside + Math.max(-0.6, (edge - inside) * 0.22) : inside;
   }
 
   private aimMarker(marker: { at: Spring; size: Spring }, factor: number | null) {
@@ -119,11 +123,14 @@ export class Motion {
   private readonly tick = (time: number) => {
     const elapsed = clamp((time - this.lastTime) / 1000, 0, LONGEST_FRAME);
     this.lastTime = time;
-    if (this.still) {
-      for (const spring of this.springs) spring.rest();
-      this.bulge.x.target = this.bulge.y.target = 0;
-    } else {
+    if (this.elastic && !this.still) {
       for (let left = elapsed; left > 0; left -= STEP) this.step(Math.min(STEP, left));
+    } else {
+      this.bulge.x.target = this.bulge.y.target = 0;
+      for (const spring of this.springs) {
+        if (this.still) spring.rest();
+        else spring.glide(elapsed, this.held.includes(spring));
+      }
     }
     const moving = this.springs.some(spring => spring.moving);
     if (!moving) for (const spring of this.springs) spring.rest();

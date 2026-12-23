@@ -93,13 +93,6 @@ function locate({ clientX, clientY }: PointerEvent) {
   return { x: (clientX - left) / width * 11 - 1, y: (clientY - top) / height * 11 - 1 };
 }
 
-/** Past the table's edges the sheet resists: it follows the finger only part of the way. */
-function stretch(edge: number) {
-  if (edge > 10) return 10 + (edge - 10) * 0.22;
-  if (edge < 1) return 1 - Math.min(0.6, (1 - edge) * 0.22);
-  return edge;
-}
-
 const nearest = (position: number) => clamp(Math.ceil(position), 1, 10);
 
 board.addEventListener("pointerdown", event => {
@@ -110,7 +103,7 @@ board.addEventListener("pointerdown", event => {
   const pullsColumn = start.x >= 0, pullsRow = start.y >= 0;
   const follow = (move: PointerEvent) => {
     const { x, y } = locate(move);
-    pull = { column: pullsColumn ? stretch(x + 0.5) : null, row: pullsRow ? stretch(y + 0.5) : null };
+    pull = { column: pullsColumn ? x + 0.5 : null, row: pullsRow ? y + 0.5 : null };
     select({ ...(pullsColumn && { column: nearest(x) }), ...(pullsRow && { row: nearest(y) }) });
   };
   board.setPointerCapture(event.pointerId);
@@ -128,4 +121,4 @@ for (const target of [eye, document.querySelector<HTMLElement>("#answer-tile")!]
 }
 
 render();
-addSettingsPage(app, ({ elastic }) => motion.setElastic(elastic));
+addSettingsPage(app, ({ elastic }) => { motion.elastic = elastic; });
