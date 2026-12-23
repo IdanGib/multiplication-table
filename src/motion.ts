@@ -3,31 +3,35 @@ import { Spring } from "./spring";
 
 export interface Selection { column: number | null; row: number | null; hidden: boolean }
 
-/** Where a finger pulls the sheet's far edges to, in cells. An axis that isn't being pulled is null. */
-export interface Pull { column: number | null; row: number | null }
+/** Where a finger pulls the sheet's far edges to, in cells. An axis that isn't being pulled is null. `held` is true from the press on. */
+export interface Pull { column: number | null; row: number | null; held: boolean }
 
 const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
 const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of jumping
 const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
-/** Every kind of movement. Less damping wobbles for longer. */
+/** Every kind of movement. Less damping wobbles for longer. `pace` is the speed without elasticity. */
 const SPRINGS = {
-  edge: { stiffness: 230, damping: 15 }, // a side of the sheet, or the table's numbers leaving and coming back: one soft overshoot
-  bulge: { stiffness: 300, damping: 9 }, // the sheet's sides bowing in and out: several wobbles
-  slide: { stiffness: 260, damping: 16 }, // a marker moving along its header
-  pop: { stiffness: 420, damping: 17 }, // a marker or the answer appearing
-  squash: { stiffness: 420, damping: 12 }, // an equation tile reacting to a new number, or the settings button to a press
-  blink: { stiffness: 420, damping: 20 }, // the eyelids
-  spin: { stiffness: 150, damping: 16 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing
+  edge: { stiffness: 230, damping: 15, pace: 70 }, // a side of the sheet: one soft overshoot
+  bulge: { stiffness: 300, damping: 9, pace: 70 }, // the sheet's sides bowing in and out: several wobbles
+  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers leaving and coming back
+  slide: { stiffness: 260, damping: 16, pace: 70 }, // a marker moving along its header
+  pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing
+  squash: { stiffness: 420, damping: 12, pace: 34 }, // an equation tile reacting to a new number, or the settings button to a press
+  blink: { stiffness: 420, damping: 20, pace: 36 }, // the eyelids
+  spin: { stiffness: 150, damping: 16, pace: 17 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing
 };
-const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind].stiffness, SPRINGS[kind].damping);
+const spring = (kind: keyof typeof SPRINGS) => {
+  const { stiffness, damping, pace } = SPRINGS[kind];
+  return new Spring(0, stiffness, damping, pace);
+};
 
 /**
  * Everything that moves: the elastic sheet over the table, its markers, the equation tiles, the eye and the settings button.
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
-  /** Without elasticity everything glides to its place at an even speed: nothing bounces, bulges or stretches. */
+  /** Without elasticity everything glides to its place and lands softly: nothing bounces, bulges or stretches. */
   elastic = true;
 
   private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
@@ -37,11 +41,12 @@ export class Motion {
   private readonly answerSize = spring("pop");
   private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash"), settings: spring("squash") };
   private readonly lids = spring("blink");
-  private readonly emptied = spring("edge"); // 1 when the table's squares are empty
+  private readonly lift = spring("pop"); // 1 while a finger holds the answer, without elasticity
+  private readonly emptied = spring("wave"); // 1 when the table's squares are empty
   private readonly settingsIcon = spring("spin");
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
-    this.answerSize, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon,
+    this.answerSize, this.lift, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon,
   ];
 
   private readonly parts = {
@@ -84,19 +89,25 @@ export class Motion {
     return this.reduced.matches;
   }
 
+  /** Without elasticity, and unless the device asks for reduced motion, everything glides. */
+  get glides() {
+    return !this.elastic && !this.still;
+  }
+
   /** Sends everything to where `selection` puts it, or to the finger while the sheet is being pulled. */
   follow(selection: Selection, pull: Pull) {
     const { sheet, squash } = this;
     const pulledColumn = this.reach(pull.column), pulledRow = this.reach(pull.row);
     const column = pulledColumn ?? selection.column, row = pulledRow ?? selection.row;
-    this.aimMarker(this.column, column);
-    this.aimMarker(this.row, row);
+    this.aimMarker(this.column, column, pulledColumn !== null);
+    this.aimMarker(this.row, row, pulledRow !== null);
     this.answerSize.target = column && row ? 1 : 0;
+    this.lift.target = pull.held && this.glides ? 1 : 0;
     // With one factor the sheet covers its whole column or row.
     sheet.left.target = column && !row ? column - 1 : 0;
-    sheet.right.target = column ?? (row ? 10 : 0);
+    this.aim(sheet.right, column ?? (row ? 10 : 0), pulledColumn !== null);
     sheet.top.target = row && !column ? row - 1 : 0;
-    sheet.bottom.target = row ?? (column ? 10 : 0);
+    this.aim(sheet.bottom, row ?? (column ? 10 : 0), pulledRow !== null);
     this.held = [
       ...(pulledColumn ? [sheet.right, this.column.at] : []),
       ...(pulledRow ? [sheet.bottom, this.row.at] : []),
@@ -109,6 +120,12 @@ export class Motion {
     this.lids.target = this.emptied.target = selection.hidden ? 1 : 0;
     this.selection = selection;
     this.wake();
+  }
+
+  /** The finger lets go at this speed, in cells a second. What it held glides on from there. */
+  letGo(columnSpeed: number, rowSpeed: number) {
+    for (const spring of [this.sheet.right, this.column.at]) spring.velocity += columnSpeed;
+    for (const spring of [this.sheet.bottom, this.row.at]) spring.velocity += rowSpeed;
   }
 
   /** Turns the settings button's dots into the arrow back to the table, or back into dots. */
@@ -133,12 +150,18 @@ export class Motion {
     return this.elastic ? inside + Math.max(-0.6, (edge - inside) * 0.22) : inside;
   }
 
-  private aimMarker(marker: { at: Spring; size: Spring }, factor: number | null) {
+  /** An elastic value chases the finger that holds it. Without elasticity the finger takes it along. */
+  private aim(spring: Spring, target: number, held: boolean) {
+    if (held && this.glides) spring.carry(target);
+    else spring.target = target;
+  }
+
+  private aimMarker(marker: { at: Spring; size: Spring }, factor: number | null, held: boolean) {
     marker.size.target = factor ? 1 : 0;
     if (!factor) return;
     // A marker that isn't showing yet grows in place instead of sliding in from its last spot.
     if (marker.size.position < 0.05) marker.at.position = factor - 0.5;
-    marker.at.target = factor - 0.5;
+    this.aim(marker.at, factor - 0.5, held);
   }
 
   private readonly wake = () => {
@@ -156,7 +179,7 @@ export class Motion {
       this.bulge.x.target = this.bulge.y.target = 0;
       for (const spring of this.springs) {
         if (this.still) spring.rest();
-        else spring.glide(elapsed, this.held.includes(spring));
+        else spring.glide(elapsed);
       }
     }
     const moving = this.springs.some(spring => spring.moving);
@@ -181,7 +204,7 @@ export class Motion {
     this.drawSettingsIcon();
     for (const name of ["column", "row", "answer", "settings"] as const) {
       const amount = clamp(this.squash[name].position, -0.3, 0.3);
-      this.parts.squashed[name].style.scale = `${1 + amount} ${1 - amount}`;
+      this.parts.squashed[name].style.scale = `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
     }
   }
 
@@ -222,9 +245,7 @@ export class Motion {
     for (const number of this.numbers) {
       const distance = Math.hypot(number.column - (column ?? number.column), number.row - (row ?? number.row));
       const near = 1 - 2 * distance / Math.hypot(9, 9); // from 1 at the answer to -1 in the farthest corner
-      // Without elasticity each number changes at an even speed too, for two thirds of the time.
-      const size = this.elastic ? shown + shown * (1 - shown) * near : clamp(1.5 * shown + 0.25 * (near - 1), 0, 1);
-      number.text.style.scale = String(size);
+      number.text.style.scale = String(shown + shown * (1 - shown) * near);
     }
   }
 
@@ -236,7 +257,7 @@ export class Motion {
     const along = stretch(column.at.velocity), down = stretch(row.at.velocity);
     parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
     parts.rowMarker.setAttribute("transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
-    parts.answerMarker.setAttribute("transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize)})`);
+    parts.answerMarker.setAttribute("transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position)})`);
     const angle = Math.atan2(bottom.velocity, right.velocity) * 180 / Math.PI;
     const pulled = stretch(Math.hypot(right.velocity, bottom.velocity));
     parts.answerDrop.setAttribute("transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);
