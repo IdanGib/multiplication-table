@@ -2,11 +2,12 @@
 import { motion } from "../src/main";
 
 const main = document.querySelector<HTMLElement>("main")!;
+const easing = motion.elastic ? "cubic-bezier(0.16, 1, 0.3, 1)" : "linear";
 
 function enter(element: Element, from: Keyframe, duration: number, delay = 0) {
   // `transform` only: the table's own motion uses `scale` and `translate`, so the two never clash.
   element.animate([{ opacity: 0, ...from }, { opacity: 1, transform: "none" }],
-    { duration, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" });
+    { duration, delay, easing, fill: "backwards" });
 }
 
 if (!motion.still) {

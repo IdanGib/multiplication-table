@@ -96,15 +96,21 @@ function locate({ clientX, clientY }: PointerEvent) {
 
 const nearest = (position: number) => clamp(Math.ceil(position), 1, 10);
 
+/** Pixels that a finger moves before a press turns into a pull. */
+const PULL_DISTANCE = 8;
+
 board.addEventListener("pointerdown", event => {
   if (!event.isPrimary || event.button !== 0) return;
   const start = locate(event);
   if (start.x < 0 && start.y < 0) return; // the corner is a plain button
   // Pulling from a header moves its own factor; pulling from inside the table moves both.
   const pullsColumn = start.x >= 0, pullsRow = start.y >= 0;
+  // An elastic sheet stretches to the finger at once. A plain one goes straight to the pressed number until the finger moves.
+  let pulling = motion.elastic;
   const follow = (move: PointerEvent) => {
     const { x, y } = locate(move);
-    pull = { column: pullsColumn ? x + 0.5 : null, row: pullsRow ? y + 0.5 : null };
+    pulling ||= Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) > PULL_DISTANCE;
+    if (pulling) pull = { column: pullsColumn ? x + 0.5 : null, row: pullsRow ? y + 0.5 : null };
     select({ ...(pullsColumn && { column: nearest(x) }), ...(pullsRow && { row: nearest(y) }) });
   };
   board.setPointerCapture(event.pointerId);
