@@ -12,7 +12,7 @@ const element = <T extends Element = SVGGraphicsElement>(id: string) => document
 
 /** Every kind of movement. Less damping wobbles for longer. */
 const SPRINGS = {
-  edge: { stiffness: 230, damping: 15 }, // a side of the sheet: one soft overshoot
+  edge: { stiffness: 230, damping: 15 }, // a side of the sheet, or the table's numbers leaving and coming back: one soft overshoot
   bulge: { stiffness: 300, damping: 9 }, // the sheet's sides bowing in and out: several wobbles
   slide: { stiffness: 260, damping: 16 }, // a marker moving along its header
   pop: { stiffness: 420, damping: 17 }, // a marker or the answer appearing
@@ -37,10 +37,11 @@ export class Motion {
   private readonly answerSize = spring("pop");
   private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash"), settings: spring("squash") };
   private readonly lids = spring("blink");
+  private readonly emptied = spring("edge"); // 1 when the table's squares are empty
   private readonly settingsIcon = spring("spin");
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
-    this.answerSize, ...Object.values(this.squash), this.lids, this.settingsIcon,
+    this.answerSize, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon,
   ];
 
   private readonly parts = {
@@ -69,9 +70,10 @@ export class Motion {
   private frame = 0;
   private lastTime = 0;
   private numbersMoved = false;
+  private numbersShown = 1;
 
   /** `numbers` are the table's products, row by row. */
-  constructor(private readonly numbers: { button: HTMLElement; column: number; row: number }[]) {
+  constructor(private readonly numbers: { text: HTMLElement; column: number; row: number }[]) {
     this.reduced.addEventListener("change", this.wake);
     window.addEventListener("resize", this.wake); // the eye keeps looking at the answer
     this.draw();
@@ -104,7 +106,7 @@ export class Motion {
     if (columnChanged) squash.column.velocity = 6;
     if (rowChanged) squash.row.velocity = 6;
     if (columnChanged || rowChanged || selection.hidden !== this.selection.hidden) squash.answer.velocity = -7;
-    this.lids.target = selection.hidden ? 1 : 0;
+    this.lids.target = this.emptied.target = selection.hidden ? 1 : 0;
     this.selection = selection;
     this.wake();
   }
@@ -175,6 +177,7 @@ export class Motion {
     this.drawEye(); // reads the layout, so it comes before anything is moved
     this.drawSheet();
     this.drawMarkers();
+    this.drawNumberSizes();
     this.drawSettingsIcon();
     for (const name of ["column", "row", "answer", "settings"] as const) {
       const amount = clamp(this.squash[name].position, -0.3, 0.3);
@@ -201,11 +204,25 @@ export class Motion {
     if (still && !this.numbersMoved) return;
     this.numbersMoved = !still;
     const { left, right, top, bottom } = this.sheet;
-    for (const { button, column, row } of this.numbers) {
+    for (const { text, column, row } of this.numbers) {
       const across = (column - 0.5) / Math.max(1, right.position), down = (row - 0.5) / Math.max(1, bottom.position);
       const covered = across <= 1 && down <= 1 && column - 0.5 >= left.position && row - 0.5 >= top.position;
-      button.style.translate = still || !covered ? ""
+      text.style.translate = still || !covered ? ""
         : `${x * across * Math.sin(Math.PI * down) * 0.9}cqw ${y * down * Math.sin(Math.PI * across) * 0.9}cqw`;
+    }
+  }
+
+  /** While the answer is hidden, no number stays in the table. They leave and come back in a wave from the answer. */
+  private drawNumberSizes() {
+    // Empty a little before the spring arrives, so its swing back doesn't show specks.
+    const shown = 1 - 1.03 * this.emptied.position;
+    if (shown === this.numbersShown) return;
+    this.numbersShown = shown;
+    const { column, row } = this.selection;
+    for (const number of this.numbers) {
+      const distance = Math.hypot(number.column - (column ?? number.column), number.row - (row ?? number.row));
+      const near = 1 - 2 * distance / Math.hypot(9, 9); // from 1 at the answer to -1 in the farthest corner
+      number.text.style.scale = String(Math.max(0, shown + shown * (1 - shown) * near));
     }
   }
 

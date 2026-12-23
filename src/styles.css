@@ -86,6 +86,11 @@
     background-size: var(--square, 40px) var(--square, 40px);
   }
 
+  /* While the answer is hidden the table's squares are empty, so their lines are twice as strong. */
+  [data-hidden] > .layout:not(#settings)::before {
+    --line: color-mix(in oklab, currentColor 15%, transparent);
+  }
+
   /* It runs under a phone's status bar and notch; the content stays clear of them. */
   .layout::before,
   .panel::before {
