@@ -1,5 +1,5 @@
 /** Seconds that a glide takes, however far it goes. */
-const GLIDE = 0.3;
+const GLIDE = 0.15;
 
 /** For a value held by a finger: it follows its target closely. */
 const TIGHT = { stiffness: 900, damping: 40, glide: 0.045 };
