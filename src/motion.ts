@@ -215,7 +215,7 @@ export class Motion {
   /** While the answer is hidden, no number stays in the table. The far ones leave first, and the ones near the answer come back first. */
   private drawNumberSizes() {
     // Empty a little before the spring arrives, so its swing back doesn't show specks.
-    const shown = 1 - 1.03 * this.emptied.position;
+    const shown = Math.max(0, 1 - 1.03 * this.emptied.position);
     if (shown === this.numbersShown) return;
     this.numbersShown = shown;
     const { column, row } = this.selection;
@@ -223,8 +223,8 @@ export class Motion {
       const distance = Math.hypot(number.column - (column ?? number.column), number.row - (row ?? number.row));
       const near = 1 - 2 * distance / Math.hypot(9, 9); // from 1 at the answer to -1 in the farthest corner
       // Without elasticity each number changes at an even speed too, for two thirds of the time.
-      const size = this.elastic ? shown + shown * (1 - shown) * near : Math.min(1, 1.5 * shown + 0.25 * (near - 1));
-      number.text.style.scale = String(Math.max(0, size));
+      const size = this.elastic ? shown + shown * (1 - shown) * near : clamp(1.5 * shown + 0.25 * (near - 1), 0, 1);
+      number.text.style.scale = String(size);
     }
   }
 
