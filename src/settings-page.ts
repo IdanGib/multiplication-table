@@ -41,6 +41,7 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
     motion.turnSettingsIcon(isOpen());
   };
   updateButton();
+  motion.settle(); // a page that loads on the settings starts with the arrow
   window.addEventListener("hashchange", updateButton);
   // Leaving takes the page's place in the history, so the browser's back button doesn't reopen it.
   button.addEventListener("click", event => {

@@ -118,6 +118,12 @@ export class Motion {
     this.wake();
   }
 
+  /** Puts everything in its place without moving there. */
+  settle() {
+    for (const spring of this.springs) spring.rest();
+    this.draw();
+  }
+
   /** How far the sheet's edge follows a finger. Past the table's edges an elastic sheet resists, and a plain one stops. */
   private reach(edge: number | null) {
     if (edge === null || this.still) return null;
@@ -152,8 +158,8 @@ export class Motion {
       }
     }
     const moving = this.springs.some(spring => spring.moving);
-    if (!moving) for (const spring of this.springs) spring.rest();
-    this.draw();
+    if (moving) this.draw();
+    else this.settle();
     this.frame = moving ? requestAnimationFrame(this.tick) : 0;
   };
 
