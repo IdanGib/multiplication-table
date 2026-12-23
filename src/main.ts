@@ -1,8 +1,8 @@
 // The table itself, shared by the web page and the extension popup.
 import "./styles.css";
+import { Grip } from "./grip";
 import { Motion, type Pull, type Selection } from "./motion";
 import { addSettingsPage } from "./settings-page";
-import { clamp } from "./shapes";
 import template from "./table.html?raw";
 
 const app = document.querySelector<HTMLElement>("#app")!;
@@ -40,7 +40,8 @@ document.querySelector("#cells")!.append(...cells.map(({ button }) => button));
 export const motion = new Motion(cells.filter(({ column, row }) => column && row)
   .map(({ button, column, row }) => ({ text: button.firstElementChild as HTMLElement, column, row })));
 let selection: Selection = { column: null, row: null, hidden: false };
-let pull: Pull = { column: null, row: null };
+const NO_PULL: Pull = { column: null, row: null, held: false };
+let pull = NO_PULL;
 
 function select(change: Partial<Selection>) {
   const { column, row, hidden } = selection;
@@ -94,31 +95,30 @@ function locate({ clientX, clientY }: PointerEvent) {
   return { x: (clientX - left) / width * 11 - 1, y: (clientY - top) / height * 11 - 1 };
 }
 
-const nearest = (position: number) => clamp(Math.ceil(position), 1, 10);
-
-/** Pixels that a finger moves before a press turns into a pull. */
-const PULL_DISTANCE = 8;
-
 board.addEventListener("pointerdown", event => {
   if (!event.isPrimary || event.button !== 0) return;
   const start = locate(event);
   if (start.x < 0 && start.y < 0) return; // the corner is a plain button
   // Pulling from a header moves its own factor; pulling from inside the table moves both.
-  const pullsColumn = start.x >= 0, pullsRow = start.y >= 0;
-  // An elastic sheet stretches to the finger at once. A plain one goes straight to the pressed number until the finger moves.
-  let pulling = motion.elastic;
+  const { glides } = motion, cellSize = board.clientWidth / 11;
+  const column = start.x >= 0 ? new Grip(start.x, cellSize, glides) : null;
+  const row = start.y >= 0 ? new Grip(start.y, cellSize, glides) : null;
   const follow = (move: PointerEvent) => {
     const { x, y } = locate(move);
-    pulling ||= Math.hypot(move.clientX - event.clientX, move.clientY - event.clientY) > PULL_DISTANCE;
-    if (pulling) pull = { column: pullsColumn ? x + 0.5 : null, row: pullsRow ? y + 0.5 : null };
-    select({ ...(pullsColumn && { column: nearest(x) }), ...(pullsRow && { row: nearest(y) }) });
+    column?.move(x, move.timeStamp);
+    row?.move(y, move.timeStamp);
+    pull = { column: column?.edge ?? null, row: row?.edge ?? null, held: true };
+    select({ ...(column && { column: column.square }), ...(row && { row: row.square }) });
   };
   board.setPointerCapture(event.pointerId);
   board.addEventListener("pointermove", follow);
-  board.addEventListener("lostpointercapture", () => {
+  board.addEventListener("lostpointercapture", ({ timeStamp }) => {
     board.removeEventListener("pointermove", follow);
-    pull = { column: null, row: null };
-    motion.follow(selection, pull);
+    pull = NO_PULL;
+    if (!glides) return motion.follow(selection, pull);
+    const across = column?.letGo(timeStamp), down = row?.letGo(timeStamp);
+    motion.letGo(across?.speed ?? 0, down?.speed ?? 0);
+    select({ ...(across && { column: across.square }), ...(down && { row: down.square }) });
   }, { once: true });
   follow(event);
 });
