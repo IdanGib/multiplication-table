@@ -215,8 +215,9 @@
     border-radius: calc(var(--tile) * 0.3);
   }
 
-  .answer {
+  #answer-tile {
     width: calc(var(--tile) * 1.66);
+    cursor: pointer;
   }
 
   .sign {

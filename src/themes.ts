@@ -4,7 +4,7 @@
 interface Theme {
   /** What the browser remembers when someone chooses the theme. Changing it forgets their choice. */
   id: string;
-  /** What the settings page calls it: the colors of the column, the row and the answer. */
+  /** What screen readers and the mouse tip call it: the colors of the column, the row and the answer. */
   name: string;
   column: string;
   row: string;
@@ -24,6 +24,6 @@ export const THEMES: Theme[] = [
 /** The theme with this id, or the default when there is none. */
 export const findTheme = (id?: string) => THEMES.find(theme => theme.id === id) ?? THEMES[0];
 
-/** The theme as an inline style, for any element that has data-theme. styles.css makes the other colors from these. */
+/** The theme as an inline style for the html element. styles.css makes the other colors from these. */
 export const themeStyle = ({ column, row, answer, ground }: Theme) =>
   `--color-primary: ${column}; --color-secondary: ${row}; --color-accent: ${answer}; --color-neutral: ${ground}`;
