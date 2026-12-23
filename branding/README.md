@@ -2,7 +2,7 @@
 
 Every icon, store graphic and screenshot for לוח הכפל (Multiplication Table): the web app, a Chrome extension, an iOS app and an Android app.
 
-The icon is a small multiplication table that bulges as if something pushed it from behind, like the elastic sheet in the app: a × in the corner, a turquoise top row, a lilac left column and blue answers. It is drawn as vectors in [public/favicon.svg](../public/favicon.svg). Sizes of 16 and 32 px use [source/icon-small.svg](source/icon-small.svg), which has the same cells on whole pixels, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Fredoka.
+The icon is a small multiplication table that bulges as if something pushed it from behind, like the elastic sheet in the app: a × in the corner, a turquoise top row, a lilac left column and blue answers. It is drawn as vectors in [public/favicon.svg](../public/favicon.svg). Sizes of 16 and 32 px use [source/icon-small.svg](source/icon-small.svg), which has the same cells on whole pixels, so they stay sharp. Store graphics combine real screenshots of this app, the icon and text set in Fredoka, on the squared paper of the app's own background.
 
 ## Colors
 
