@@ -115,7 +115,7 @@
   }
 
   #settings:not(:target),
-  .app:has(#settings:target) > :not(#settings) {
+  .app:has(#settings:target) > :not(#settings, #settings-button) {
     visibility: hidden;
   }
 
@@ -198,9 +198,10 @@
     }
   }
 
-  /* In the top right corner of the panel: to the settings page, and back from it. */
+  /* In the top right corner, over the panel of the table and of the settings page. */
   .round-button {
     position: absolute;
+    z-index: 1;
     top: 10px;
     right: 10px;
     width: 44px;
@@ -221,6 +222,14 @@
       top: 16px;
       right: 16px;
     }
+  }
+
+  #shaft {
+    stroke: color-mix(in oklab, var(--color-secondary) var(--tint), currentColor);
+  }
+
+  #head {
+    stroke: color-mix(in oklab, var(--color-primary) var(--tint), currentColor);
   }
 
   .title {

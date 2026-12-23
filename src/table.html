@@ -1,8 +1,11 @@
+<!-- Leads to the settings page and back, so it stays over both. settings-page.ts keeps its link and label. -->
+<a id="settings-button" class="round-button text-neutral-content">
+  <svg viewBox="-12 -12 24 24" aria-hidden="true">
+    <g id="settings-icon" class="fill-none" stroke-linecap="round" stroke-linejoin="round"><path id="shaft" /><path id="head" /></g>
+  </svg>
+</a>
 <div class="layout">
   <section class="panel text-neutral-content">
-    <a href="#settings" class="round-button" aria-label="הגדרות" title="הגדרות">
-      <svg viewBox="0 0 24 24" class="fill-current" aria-hidden="true"><circle cx="12" cy="7" r="2.6" /><circle cx="12" cy="17" r="2.6" /></svg>
-    </a>
     <h1 class="title">לוח הכפל</h1>
     <div class="grid gap-[calc(var(--tile)*0.3)] short:my-auto wide:my-0" dir="ltr">
       <!-- The caption says the equation to screen readers. The answer tile is a bigger target for the eye button. -->

@@ -121,4 +121,4 @@ for (const target of [eye, document.querySelector<HTMLElement>("#answer-tile")!]
 }
 
 render();
-addSettingsPage(app, ({ elastic }) => { motion.elastic = elastic; });
+addSettingsPage(app, motion);

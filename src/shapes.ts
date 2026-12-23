@@ -1,4 +1,4 @@
-// SVG path data for the two shapes that change on every frame.
+// SVG path data for the shapes that change on every frame.
 
 export interface Box { left: number; top: number; right: number; bottom: number }
 
@@ -38,4 +38,16 @@ export function lashesPath(closed: number) {
   return path`M0 13V${13 + 13 * amount}`
     + path`M-18 9L${-18 - 7 * amount} ${9 + 11 * amount}`
     + path`M18 9L${18 + 7 * amount} ${9 + 11 * amount}`;
+}
+
+/** The settings button's two dots (0) become an arrow that points up (1). The lower dot stretches into its shaft. */
+export function shaftPath(turned: number) {
+  return path`M0 ${5 + 2 * turned}V${5 - 12 * turned}`;
+}
+
+/** The upper dot opens into the arrow's head, a little after the shaft reaches it. */
+export function headPath(turned: number) {
+  const open = turned * Math.abs(turned);
+  const tip = -5 - 2 * open, end = -5 + 4 * open;
+  return path`M${-6 * open} ${end}L0 ${tip}L${6 * open} ${end}`;
 }
