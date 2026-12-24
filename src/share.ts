@@ -30,8 +30,8 @@ interface Look {
 
 interface Page extends Look {
   address: string;
-  /** Whether the page is only for computers. On phones, the Facebook app takes over every facebook.com address and shows its
-      feed for this one, and Google shares to Classroom through the phone's own list of apps. */
+  /** Whether to leave it out on phones and tablets. There, the Facebook app takes over every facebook.com address and shows its
+      feed for this one, and Google shares to Classroom only through the device's own list of apps. */
   computerOnly?: boolean;
 }
 
@@ -88,27 +88,27 @@ function copyChoice(status: HTMLElement) {
 }
 
 /** Opens the device's own list of apps. */
-function sheetChoice(look: Look, shared: ShareData) {
-  const sheet = choice("button", look);
-  sheet.type = "button";
-  sheet.addEventListener("click", () => {
-    navigator.share(shared).catch(() => {}); // closing the list without sharing is fine
+function moreChoice() {
+  const more = choice("button", { name: "עוד", icon: dots });
+  more.type = "button";
+  more.addEventListener("click", () => {
+    navigator.share({ title: TITLE, text: MESSAGE, url: LINK }).catch(() => {}); // closing the list without sharing is fine
   });
-  return sheet;
+  return more;
 }
 
 // Some browsers have no such list. The extension's popup leaves it out, because a popup closes as soon as it loses the focus.
 const hasShareSheet = "share" in navigator && location.protocol !== "chrome-extension:";
-const isPhone = !matchMedia("(pointer: fine)").matches; // or a tablet
+const onComputer = matchMedia("(pointer: fine)").matches;
 
 export function addShareButton(motion: Motion) {
   const button = document.querySelector<HTMLButtonElement>("#share-button")!;
   const choices = document.querySelector<HTMLElement>("#share-choices")!;
   document.querySelector("#share-icon")!.innerHTML = share;
   choices.append(
-    ...PAGES.map(page => page.computerOnly && isPhone && hasShareSheet ? sheetChoice(page, { url: LINK }) : pageChoice(page)),
+    ...PAGES.filter(page => onComputer || !page.computerOnly).map(pageChoice),
     copyChoice(document.querySelector<HTMLElement>("#share-status")!),
-    ...(hasShareSheet ? [sheetChoice({ name: "עוד", icon: dots }, { title: TITLE, text: MESSAGE, url: LINK })] : []),
+    ...(hasShareSheet ? [moreChoice()] : []),
   );
 
   const show = (shown: boolean) => {
