@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-theme="igtimetable" class="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<html lang="%code%" dir="%direction%" data-theme="igtimetable" class="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 <head>
   <meta charset="UTF-8" />
-  <title>לוח הכפל</title>
+  <title>%app.name%</title>
 </head>
 <body class="flex h-[590px] w-[400px] bg-base-100 font-sans text-base-content">
   <!-- Chrome shrinks the text of popups. text-body brings it back to the size on the website. -->
   <main id="app" class="app grow text-body opacity-0"></main>
-  <script type="module" src="./popup.ts"></script>
+  <script type="application/json" id="language">%page.language%</script>
+  <script type="module" src="/popup.ts"></script>
 </body>
 </html>

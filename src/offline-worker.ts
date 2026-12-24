@@ -1,19 +1,20 @@
 /// <reference lib="webworker" />
 // Keeps a copy of the table on the device, so it opens without internet. The browser runs this file, published as
 // sw.js, between the table and the site. The site comes first: every opening asks it for a newer version.
-// The other pages always come from the internet.
+// The table has a page in every language. The other pages always come from the internet.
 declare const self: ServiceWorkerGlobalScope;
 
 /** How long an opening waits for the site before it shows the saved copy, in milliseconds. */
 const PATIENCE = 2000;
-/** The address of the table. */
+/** The address of the site. The table is here in the first language, and in a folder for each of the others. */
 const { scope } = self.registration;
 /** Each version is saved in a cache of its own. Other sites at the same origin have caches too. */
 const CACHES = "multiplication-table ";
 
-/** offline.json, which the build writes: the version of the table's page, and the files that the page needs. */
+/** offline.json, which the build writes: the version of the table, the folders of its pages, and the files that they need. */
 interface List {
   version: string;
+  pages: string[];
   files: string[];
 }
 
@@ -22,27 +23,28 @@ const fromSite = (file: string) => new Request(file, { cache: "no-cache", signal
 
 const savedVersions = async () => (await caches.keys()).filter(name => name.startsWith(CACHES));
 
-/** The page of a version. It is saved last, so a version that has it is complete. */
-const pageOf = (cacheName: string) => caches.match(scope, { cacheName });
-
 /** Saves the site's version, unless it is saved already, and returns its name. Fails without internet. */
 async function update() {
   const response = await fetch(fromSite("offline.json"));
   if (response.status === 404) await removeAll();
   if (!response.ok) throw new Error(`offline.json: ${response.status}`);
-  const { version, files }: List = await response.json();
-  const name = CACHES + version;
+  const { version, pages, files }: List = await response.json();
+  const name = CACHES + version, addresses = pages.map(folder => scope + folder);
 
-  if (await pageOf(name)) {
+  // The pages are saved last, so a version that has them all is complete.
+  const saved = await Promise.all(addresses.map(address => caches.match(address, { cacheName: name })));
+  if (saved.every(Boolean)) {
     // Older versions go only now: a page that opened from one just before the update still needed its files.
     for (const other of await savedVersions()) if (other !== name) await caches.delete(other);
     return version;
   }
-  const page = await fetch(fromSite(scope));
-  if (!(await page.clone().text()).includes(version)) throw new Error("The site is changing versions");
+  const responses = await Promise.all(addresses.map(address => fetch(fromSite(address))));
+  for (const page of responses) {
+    if (!(await page.clone().text()).includes(version)) throw new Error("The site is changing versions");
+  }
   const cache = await caches.open(name);
   await cache.addAll(files.map(fromSite));
-  await cache.put(scope, page);
+  await Promise.all(responses.map((page, index) => cache.put(addresses[index], page)));
   return version;
 }
 
@@ -56,11 +58,11 @@ async function removeAll() {
 let running: Promise<string> | undefined;
 const updateOnce = () => running ??= update().finally(() => running = undefined);
 
-/** The newest saved page, once the site had its chance to bring a newer one. */
-async function openTable(updated: Promise<unknown>) {
+/** The newest saved page at this address, once the site had its chance to bring a newer one. */
+async function openTable(address: string, updated: Promise<unknown>) {
   await Promise.race([updated, new Promise(resolve => setTimeout(resolve, PATIENCE))]);
   for (const name of (await savedVersions()).reverse()) {
-    const page = await pageOf(name);
+    const page = await caches.match(address, { cacheName: name });
     if (page) return page;
   }
 }
@@ -78,10 +80,10 @@ self.addEventListener("install", event => {
 self.addEventListener("fetch", event => {
   const { mode, url } = event.request;
   const [address] = url.split(/[?#]/);
-  if (mode === "navigate" && address === scope) {
+  if (mode === "navigate" && address.startsWith(scope) && address.endsWith("/")) {
     const updated = updateOnce().catch(() => {}); // without internet the saved copy opens at once
     event.waitUntil(updated);
-    answer(event, openTable(updated));
+    answer(event, openTable(address, updated));
   } else if (address.startsWith(`${scope}assets/`)) {
     // The names of these files change with their content, so a saved one is never out of date.
     answer(event, caches.match(event.request));

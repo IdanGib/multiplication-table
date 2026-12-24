@@ -2,8 +2,8 @@
 import "./styles.css";
 import { fill } from "./fill";
 import { Grip } from "./grip";
-import { he as language } from "./languages/he";
 import { Motion, type Pull, type Selection } from "./motion";
+import { language } from "./page-language";
 import { addSettingsPage } from "./settings-page";
 import template from "./table.html?raw";
 

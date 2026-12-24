@@ -1,7 +1,8 @@
-// Every text of the table, the settings, sharing and extension.html. To change a text, edit it here.
+// Every text in Hebrew. The files of the other languages have the same texts.
 // HTML shows a text by its name, such as %settings.title%. Numbers go in place of the names inside the texts, such as %row%.
 export const he = {
   code: "he",
+  name: "עברית",
   direction: "rtl",
   locale: "he_IL",
 
@@ -37,6 +38,7 @@ export const he = {
     elasticity: "גמישות",
     elasticityHint: "הלוח נמתח וקופץ כמו גומי",
     colors: "צבעים",
+    language: "שפה",
     share: "שיתוף",
     shareHint: "שלחו את לוח הכפל לחברים",
   },
@@ -64,6 +66,12 @@ export const he = {
     copiedStatus: "ההודעה והקישור הועתקו", // screen readers say it
   },
 
+  // In Chrome's list of extensions and in its store.
+  extension: {
+    name: "לוח הכפל · Multiplication Table",
+    description: "לוח כפל אינטראקטיבי: מושכים על הלוח, או בוחרים טור ושורה, ורואים את התוצאה.",
+  },
+
   // extension.html, the page that shared links open. Names of buttons are as the devices show them.
   extensionPage: {
     title: "לוח הכפל · אפליקציה ותוסף ל-Chrome",
@@ -84,3 +92,5 @@ export const he = {
     picture: "חלון התוסף: 7 × 8 = 56, ועל הלוח מסומנות 8 שורות של 7",
   },
 };
+
+export type Language = typeof he;

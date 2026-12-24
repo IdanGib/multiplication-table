@@ -15,11 +15,12 @@
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/manifest.webmanifest" />
+  %page.alternates%
+  <link rel="manifest" href="./manifest.webmanifest" vite-ignore />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="%app.linkTitle%" />
   <meta property="og:description" content="%app.description%" />
-  <meta property="og:url" content="https://idangib.github.io/multiplication-table/" />
+  <meta property="og:url" content="%page.address%" />
   <meta property="og:image" content="https://idangib.github.io/multiplication-table/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -31,6 +32,7 @@
     <!-- Extensions install only on computers, so phones and tablets don't see this. -->
     <a class="link link-hover absolute inset-x-0 bottom-0.5 hidden text-center text-small font-medium text-base-content/70 pointer-fine:block pointer-fine:short:hidden pointer-fine:wide:block wide:start-6 wide:end-auto wide:bottom-5 wide:text-neutral-content/70" href="https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj" target="_blank" rel="noopener noreferrer">%app.addToChrome%</a>
   </main>
+  <script type="application/json" id="language">%page.language%</script>
   <script type="module" src="/src/main.ts"></script>
   <script type="module" src="/src/offline.ts"></script>
 </body>

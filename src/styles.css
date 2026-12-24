@@ -156,6 +156,10 @@
       --paper-x: var(--margin);
       --paper-y: calc((100cqh - var(--board)) / 2);
       grid-template: 100cqh / minmax(0, 1fr) auto;
+
+      @variant ltr {
+        --paper-x: calc(100cqw - var(--margin) - var(--board));
+      }
     }
 
     /* Squares of whole pixels keep the lines even. Chrome before 125 can't round. */
@@ -199,18 +203,18 @@
       border-radius: 0;
 
       &::before {
-        left: 0;
+        inset-inline-end: 0;
         bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
       }
     }
   }
 
-  /* In the top right corner, over the panel of the table and of the settings page. */
+  /* In the top corner where a line of text starts, over the panel of the table and of the settings page. */
   .round-button {
     position: absolute;
     z-index: 1;
     top: 10px;
-    right: 10px;
+    inset-inline-start: 10px;
     width: 44px;
     padding: 10px;
     border-radius: 50%;
@@ -227,7 +231,7 @@
 
     @variant wide {
       top: 16px;
-      right: 16px;
+      inset-inline-start: 16px;
     }
   }
 
@@ -240,12 +244,15 @@
   }
 
   .title {
-    font-size: 30px;
+    /* A long name gets smaller text, so it stays beside the round button. A letter is about half as wide as its text is high. */
+    --widest: calc((100cqw - 120px) / (var(--letters) * 0.5));
+    font-size: min(30px, var(--widest));
     line-height: 44px; /* level with the round button */
     font-weight: var(--font-weight-semibold);
+    text-align: center;
 
     @variant short {
-      font-size: 24px;
+      font-size: min(24px, var(--widest));
     }
 
     @variant wide {
