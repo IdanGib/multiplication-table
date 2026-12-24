@@ -14,22 +14,22 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   app.insertAdjacentHTML("beforeend", template);
   document.querySelector("#themes")!.innerHTML = THEMES.map(themeOption).join("");
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
-  const elastic = form.elements.namedItem("elastic") as HTMLInputElement;
+  const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
   const theme = form.elements.namedItem("theme") as RadioNodeList;
   const browserBar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'); // not in the extension popup
 
   const apply = (settings: Settings) => {
     applyTheme(settings);
     if (browserBar) browserBar.content = findTheme(settings.theme).ground;
-    motion.elastic = settings.elastic;
+    motion.elastic = settings.elasticity;
   };
 
   const saved = loadSettings();
-  elastic.checked = saved.elastic;
+  elasticity.checked = saved.elasticity;
   theme.value = saved.theme;
   apply(saved);
   form.addEventListener("change", () => {
-    const settings = { elastic: elastic.checked, theme: theme.value };
+    const settings = { elasticity: elasticity.checked, theme: theme.value };
     saveSettings(settings);
     apply(settings);
   });
