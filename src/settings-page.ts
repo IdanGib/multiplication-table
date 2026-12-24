@@ -1,17 +1,19 @@
 // The settings page: the elasticity switch, the color themes and the share button.
+import { fill } from "./languages";
 import type { Motion } from "./motion";
+import { language } from "./page-language";
 import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
 import { addShareButton } from "./share";
 import { findTheme, THEMES } from "./themes";
 
 /** A circle in the theme's row and answer colors, the two that tell the themes apart best. A ring marks the chosen one. */
-const themeOption = ({ id, name, row, answer }: typeof THEMES[number]) => `
-  <input type="radio" name="theme" value="${id}" aria-label="${name}" title="${name}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
+const themeOption = ({ id, row, answer }: typeof THEMES[number]) => `
+  <input type="radio" name="theme" value="${id}" aria-label="${language.themes[id]}" title="${language.themes[id]}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
 
 /** Adds the settings page to `app` and applies the saved settings. */
 export function addSettingsPage(app: HTMLElement, motion: Motion) {
-  app.insertAdjacentHTML("beforeend", template);
+  app.insertAdjacentHTML("beforeend", fill(template, language));
   document.querySelector("#themes")!.innerHTML = THEMES.map(themeOption).join("");
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
   const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
@@ -39,7 +41,7 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   const isOpen = () => location.hash === "#settings";
   const updateButton = () => {
     button.href = isOpen() ? "#" : "#settings";
-    button.ariaLabel = button.title = isOpen() ? "חזרה ללוח" : "הגדרות";
+    button.ariaLabel = button.title = isOpen() ? language.settings.back : language.settings.title;
     motion.turnSettingsIcon(isOpen());
   };
   updateButton();

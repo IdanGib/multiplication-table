@@ -19,7 +19,7 @@ The default theme in `src/themes.ts`. The icons and pictures are drawn, so they 
 
 ## Web app (already wired in)
 
-`public/` holds `favicon.ico` (16, 32, 48), `favicon.svg`, `apple-touch-icon.png` (180), `icon-192/512.png`, `icon-maskable-192/512.png`, `og-image.png` (1200×630) and `manifest.webmanifest`. `index.html` links all of them.
+`public/` holds `favicon.ico` (16, 32, 48), `favicon.svg`, `apple-touch-icon.png` (180), `icon-192/512.png`, `icon-maskable-192/512.png` and `og-image.png` (1200×630). `index.html` links them, and the web app manifest that `vite.languages.ts` writes.
 
 ## Chrome extension (`chrome-extension/`)
 

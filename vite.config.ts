@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { THEMES, themeStyle } from "./src/themes.ts";
+import { languages } from "./vite.languages.ts";
 import { offlineList } from "./vite.offline-list.ts";
 import { themeLimits } from "./vite.theme-limits.ts";
 
@@ -9,6 +10,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     themeLimits(),
+    languages(),
     {
       // Pages start in the default theme, and keep it without JavaScript.
       name: "default-theme",

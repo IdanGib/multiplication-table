@@ -1,20 +1,20 @@
 <!-- A page of its own over the table, shown while the address ends with #settings. It shares the table's layout. -->
 <section id="settings" class="layout" tabindex="-1" aria-labelledby="settings-title">
   <header class="panel text-neutral-content">
-    <h2 id="settings-title" class="title">הגדרות</h2>
+    <h2 id="settings-title" class="title">%settings.title%</h2>
   </header>
   <form class="grid w-full max-w-md content-start gap-5 justify-self-center overflow-y-auto px-4 py-5 wide:content-center-safe">
     <label class="flex cursor-pointer items-center justify-between gap-4 rounded-box bg-base-200 px-4 py-3">
-      <span><span class="font-semibold">גמישות</span><br />הלוח נמתח וקופץ כמו גומי</span>
+      <span><span class="font-semibold">%settings.elasticity%</span><br />%settings.elasticityHint%</span>
       <input type="checkbox" role="switch" name="elasticity" class="toggle toggle-lg text-base-content/70 checked:bg-accent checked:text-base-content" />
     </label>
     <fieldset class="px-4">
-      <legend class="mb-3 font-semibold">צבעים</legend>
+      <legend class="mb-3 font-semibold">%settings.colors%</legend>
       <div id="themes" class="flex flex-wrap gap-3"></div>
     </fieldset>
     <div class="grid gap-3">
       <button id="share-button" type="button" aria-controls="share-choices" class="flex cursor-pointer items-center justify-between gap-4 rounded-box bg-base-200 px-4 py-3 text-start outline-offset-2 outline-neutral focus-visible:outline-3">
-        <span><span class="font-semibold">שיתוף</span><br />שלחו את לוח הכפל לחברים</span>
+        <span><span class="font-semibold">%settings.share%</span><br />%settings.shareHint%</span>
         <span id="share-icon" class="grid size-12 place-items-center rounded-full bg-accent text-accent-content [&>svg]:size-5"></span>
       </button>
       <div id="share-choices" class="grid grid-cols-5 gap-y-3" role="group" aria-labelledby="share-button"></div>
