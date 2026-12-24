@@ -3,13 +3,13 @@ import clipboardCheck from "bootstrap-icons/icons/clipboard-check-fill.svg?raw";
 import clipboard from "bootstrap-icons/icons/clipboard-fill.svg?raw";
 import envelope from "bootstrap-icons/icons/envelope-fill.svg?raw";
 import facebook from "bootstrap-icons/icons/facebook.svg?raw";
-import mortarboard from "bootstrap-icons/icons/mortarboard-fill.svg?raw";
 import share from "bootstrap-icons/icons/share-fill.svg?raw";
 import telegram from "bootstrap-icons/icons/telegram.svg?raw";
 import threads from "bootstrap-icons/icons/threads.svg?raw";
 import dots from "bootstrap-icons/icons/three-dots.svg?raw";
 import x from "bootstrap-icons/icons/twitter-x.svg?raw";
 import whatsapp from "bootstrap-icons/icons/whatsapp.svg?raw";
+import classroom from "./google-classroom.svg?raw";
 import type { Motion } from "./motion";
 
 const LINK = "https://idangib.github.io/multiplication-table/extension"; // with a slash at the end there is no such page
@@ -19,32 +19,45 @@ const MESSAGE_AND_LINK = `${MESSAGE}\n${LINK}`;
 
 const link = encodeURIComponent(LINK), message = encodeURIComponent(MESSAGE), both = encodeURIComponent(MESSAGE_AND_LINK);
 
-/** Each opens with the message ready to send, except Facebook and Classroom, which take only the link. */
-const PAGES = [
-  { name: "וואטסאפ", icon: whatsapp, address: `https://wa.me/?text=${both}` },
-  { name: "טלגרם", icon: telegram, address: `https://t.me/share/url?url=${link}&text=${message}` },
-  { name: "פייסבוק", icon: facebook, address: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
-  { name: "X", icon: x, address: `https://x.com/intent/tweet?text=${message}&url=${link}` },
-  { name: "Threads", icon: threads, address: `https://www.threads.com/intent/post?text=${message}&url=${link}` },
-  { name: "קלאסרום", icon: mortarboard, address: `https://classroom.google.com/share?url=${link}` },
+interface Look {
+  name: string;
+  icon: string;
+  /** The brand's own color, whatever the theme. What has no brand is in the theme's colors. */
+  brand?: string;
+  /** Whether the icon is the brand's whole circle, with the sign cut out of it. */
+  circle?: boolean;
+}
+
+/** Each opens with the message ready to send, except Facebook and Classroom, which take only the link. Brands with close colors aren't side by side. */
+const PAGES: (Look & { address: string })[] = [
+  { name: "וואטסאפ", icon: whatsapp, brand: "#25d366", address: `https://wa.me/?text=${both}` },
+  { name: "פייסבוק", icon: facebook, brand: "#0866ff", circle: true, address: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+  { name: "X", icon: x, brand: "#000000", address: `https://x.com/intent/tweet?text=${message}&url=${link}` },
+  { name: "טלגרם", icon: telegram, brand: "#26a5e4", circle: true, address: `https://t.me/share/url?url=${link}&text=${message}` },
+  { name: "Threads", icon: threads, brand: "#000000", address: `https://www.threads.com/intent/post?text=${message}&url=${link}` },
+  { name: "קלאסרום", icon: classroom, brand: "#25a667", address: `https://classroom.google.com/share?url=${link}` },
   { name: "אימייל", icon: envelope, address: `mailto:?subject=${encodeURIComponent(TITLE)}&body=${both.replaceAll("%0A", "%0D%0A")}` },
 ];
 
-/** A round icon over its name. */
-const face = (icon: string, name: string) =>
-  `<span class="grid size-12 place-items-center rounded-full bg-accent text-accent-content [&>svg]:size-5">${icon}</span>${name}`;
+/** A round icon over its name. A brand's sign is white on its color. */
+function face({ name, icon, brand, circle }: Look) {
+  const [colors, style] = !brand ? ["bg-accent text-accent-content [&>svg]:size-5", ""]
+    : circle ? ["bg-neutral-content [&>svg]:size-full", `color: ${brand}`]
+    : ["text-neutral-content [&>svg]:size-6", `background-color: ${brand}`];
+  return `<span class="grid size-12 place-items-center rounded-full ${colors}" style="${style}">${icon}</span>${name}`;
+}
 
 /** One of the ways to share: a link to a page, or a button. */
-function choice<Tag extends "a" | "button">(tag: Tag, icon: string, name: string) {
+function choice<Tag extends "a" | "button">(tag: Tag, look: Look) {
   const element = document.createElement(tag);
   element.className = "grid cursor-pointer justify-items-center gap-1 rounded-field text-small outline-offset-2 outline-neutral focus-visible:outline-3";
-  element.innerHTML = face(icon, name);
+  element.innerHTML = face(look);
   return element;
 }
 
-function pageChoice({ name, icon, address }: typeof PAGES[number]) {
-  const page = choice("a", icon, name);
-  page.href = address;
+function pageChoice(look: typeof PAGES[number]) {
+  const page = choice("a", look);
+  page.href = look.address;
   page.target = "_blank";
   page.rel = "noreferrer";
   return page;
@@ -52,14 +65,15 @@ function pageChoice({ name, icon, address }: typeof PAGES[number]) {
 
 /** Copies the message with the link, and says so for a moment. */
 function copyChoice(status: HTMLElement) {
-  const copy = choice("button", clipboard, "העתקה");
+  const ready = { name: "העתקה", icon: clipboard }, copied = { name: "הועתק", icon: clipboardCheck };
+  const copy = choice("button", ready);
   copy.type = "button";
   copy.addEventListener("click", async () => {
     await navigator.clipboard.writeText(MESSAGE_AND_LINK);
-    copy.innerHTML = face(clipboardCheck, "הועתק");
+    copy.innerHTML = face(copied);
     status.textContent = "ההודעה והקישור הועתקו";
     setTimeout(() => {
-      copy.innerHTML = face(clipboard, "העתקה");
+      copy.innerHTML = face(ready);
       status.textContent = "";
     }, 2000);
   });
@@ -68,7 +82,7 @@ function copyChoice(status: HTMLElement) {
 
 /** Opens the device's own list of apps. */
 function moreChoice() {
-  const more = choice("button", dots, "עוד");
+  const more = choice("button", { name: "עוד", icon: dots });
   more.type = "button";
   more.addEventListener("click", () => {
     navigator.share({ title: TITLE, text: MESSAGE, url: LINK }).catch(() => {}); // closing the list without sharing is fine

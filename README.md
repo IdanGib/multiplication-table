@@ -4,7 +4,7 @@
 
 An interactive multiplication table (לוח הכפל) for young readers. The answer is an elastic sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and a settings page turns the elasticity off, changes the colors and shares the table.
 
-Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT), are bundled, so nothing loads from other sites.
+Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT) and, for Google Classroom, [Simple Icons](https://simpleicons.org/) (CC0), are bundled, so nothing loads from other sites.
 
 ## Files
 
@@ -20,7 +20,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
 | `src/themes.ts` | Every color theme: its name and its four colors |
 | `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
-| `src/share.ts` | The share button on the settings page: the link, the message and every way to share them |
+| `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
 | `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
@@ -41,7 +41,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. With the elasticity turned off in the settings, the springs have just enough damping not to bounce: everything sets off just as fast, keeps the speed it already has and lands softly. Nothing bulges or stretches. With reduced motion, everything moves at once and in whole cells.
 - The round button in the top right corner opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch and a circle for each color theme, in its row and answer colors. The choices are kept in `localStorage`, and the share and privacy pages use the chosen theme too.
-- The share button on the settings page lets the ways to share pop out: WhatsApp, Telegram, Facebook, X, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus.
+- The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
 - When everything fits on the screen, nothing moves: the page has iOS's bounce turned off. On a screen too low for the table, the whole page scrolls as one.
@@ -61,7 +61,7 @@ The build reads every theme and stops, with the reason, if one would be hard to 
 
 The look is defined once, and the rest of the code only refers to it.
 
-- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme in `src/themes.ts` gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. No other file names a color.
+- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme in `src/themes.ts` gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. The only colors outside the themes are those of the brands in `src/share.ts`, which stay the same in every theme.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
 - **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%. While the table's squares are empty, their lines are twice as strong: 15% around the sheet and 30% on it.
