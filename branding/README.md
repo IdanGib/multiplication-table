@@ -6,7 +6,7 @@ The icon is a small multiplication table that bulges as if something pushed it f
 
 ## Colors
 
-The default theme in `src/themes.ts`. The icons and pictures are drawn, so they keep these colors whatever theme a user picks.
+The default theme, the first one in `src/themes.json`. The icons and pictures are drawn, so they keep these colors whatever theme a user picks.
 
 | Role | Hex |
 | --- | --- |

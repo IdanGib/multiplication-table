@@ -1,7 +1,9 @@
-// Every color of the app comes from this list. To change a color, edit it here. To add a theme, add a line, and its
-// name in src/languages. The settings page, the web pages and the extension follow. The first theme is the default.
+// A color theme is four colors, and every other color of the app comes from them. The ready themes are in themes.json.
+// To change a color, edit it there. To add a theme, add a line, and its name in src/languages. The settings page, the web
+// pages and the extension follow. A device can also keep a theme of the person's own, in the same form (settings.ts).
+import ready from "./themes.json" with { type: "json" };
 
-interface Theme {
+export interface Theme {
   /** What the browser remembers when someone chooses the theme. Changing it forgets their choice. */
   id: string;
   column: string;
@@ -11,16 +13,12 @@ interface Theme {
   ground: string;
 }
 
-export const THEMES = [
-  { id: "lagoon", column: "#45e3c8", row: "#dcc6ff", answer: "#6199ff", ground: "#1c1850" },
-  { id: "sky", column: "#38c6f4", row: "#ffd83a", answer: "#3fd284", ground: "#0f2540" },
-  { id: "berry", column: "#ffeacb", row: "#ff6b5e", answer: "#ffaac2", ground: "#4a0e34" },
-  { id: "gold", column: "#c4e9ff", row: "#7ea9ff", answer: "#ffd23f", ground: "#1a2f9c" },
-  { id: "forest", column: "#8fc7a4", row: "#ffe5b4", answer: "#f1835a", ground: "#1b352f" },
-] as const satisfies Theme[];
+/** The ready themes. The first one is the default. */
+export const THEMES: Theme[] = ready;
 
-/** The theme with this id, or the default when there is none. */
-export const findTheme = (id?: string) => THEMES.find(theme => theme.id === id) ?? THEMES[0];
+/** Whether what a device kept is a whole theme. It can be old or broken. */
+export const isTheme = (kept: Partial<Theme> | undefined): kept is Theme =>
+  [kept?.column, kept?.row, kept?.answer, kept?.ground].every(color => /^#[0-9a-f]{6}$/.test(String(color)));
 
 /** The theme as an inline style for the html element. styles.css makes the other colors from these. */
 export const themeStyle = ({ column, row, answer, ground }: Theme) =>

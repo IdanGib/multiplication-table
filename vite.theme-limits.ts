@@ -1,6 +1,7 @@
-// Stops a build whose color themes would be hard to read, and says which color to change.
+// Stops a build whose color themes would be hard to read or have no name, and says what to change.
 import type { Plugin } from "vite";
-import { THEMES } from "./src/themes.ts";
+import { LANGUAGES } from "./src/languages/index.ts";
+import { THEMES, type Theme } from "./src/themes.ts";
 
 /** The lowest contrast allowed, as WCAG 2 measures it: 4.5 for text, 3 for large text. */
 const LIMITS = { text: 4.5, largeText: 3 };
@@ -33,8 +34,8 @@ function contrast(a: Color, b: Color) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** What is hard to read in a theme, one sentence for each problem. */
-export function themeProblems(theme: typeof THEMES[number]) {
+/** What is wrong with a theme, one sentence for each problem. */
+function themeProblems(theme: Theme) {
   const ground = color(theme.ground), answer = color(theme.answer), card = mix(ground, 0.05, WHITE);
   const checks: [what: string, ratio: number, limit: number][] = [
     ...(["column", "row", "answer"] as const).map(role =>
@@ -42,14 +43,17 @@ export function themeProblems(theme: typeof THEMES[number]) {
     ["quiet text (the ground at 70%) on a card", contrast(over(ground, card, 0.7), card), LIMITS.text],
     ["the question mark of a hidden answer (the answer color on white at 15% over the ground)", contrast(answer, over(WHITE, ground, 0.15)), LIMITS.largeText],
   ];
-  return checks.filter(([, ratio, limit]) => ratio < limit)
-    .map(([what, ratio, limit]) => `Theme "${theme.id}": ${what} has a contrast of ${ratio.toFixed(2)}, and needs ${limit}.`);
+  return [
+    ...checks.filter(([, ratio, limit]) => ratio < limit)
+      .map(([what, ratio, limit]) => `Theme "${theme.id}": ${what} has a contrast of ${ratio.toFixed(2)}, and needs ${limit}.`),
+    ...LANGUAGES.filter(({ themes }) => !(theme.id in themes)).map(({ code }) => `Theme "${theme.id}" has no name in src/languages/${code}.ts.`),
+  ];
 }
 
 export const themeLimits = (): Plugin => ({
   name: "theme-limits",
   buildStart() {
     const problems = THEMES.flatMap(themeProblems);
-    if (problems.length) this.error(`${problems.join("\n")}\nChange the colors in src/themes.ts.`);
+    if (problems.length) this.error(`${problems.join("\n")}\nThe colors are in src/themes.json.`);
   },
 });
