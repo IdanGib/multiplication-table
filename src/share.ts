@@ -28,14 +28,21 @@ interface Look {
   circle?: boolean;
 }
 
+interface Page extends Look {
+  address: string;
+  /** Whether the page is only for computers. On phones, the Facebook app takes over every facebook.com address and shows its
+      feed for this one, and Google shares to Classroom through the phone's own list of apps. */
+  computerOnly?: boolean;
+}
+
 /** Each opens with the message ready to send, except Facebook and Classroom, which take only the link. Brands with close colors aren't side by side. */
-const PAGES: (Look & { address: string })[] = [
+const PAGES: Page[] = [
   { name: "וואטסאפ", icon: whatsapp, brand: "#25d366", address: `https://wa.me/?text=${both}` },
-  { name: "פייסבוק", icon: facebook, brand: "#0866ff", circle: true, address: `https://www.facebook.com/sharer/sharer.php?u=${link}` },
+  { name: "פייסבוק", icon: facebook, brand: "#0866ff", circle: true, address: `https://www.facebook.com/sharer/sharer.php?u=${link}`, computerOnly: true },
   { name: "X", icon: x, brand: "#000000", address: `https://x.com/intent/tweet?text=${message}&url=${link}` },
   { name: "טלגרם", icon: telegram, brand: "#26a5e4", circle: true, address: `https://t.me/share/url?url=${link}&text=${message}` },
   { name: "Threads", icon: threads, brand: "#000000", address: `https://www.threads.com/intent/post?text=${message}&url=${link}` },
-  { name: "קלאסרום", icon: classroom, brand: "#25a667", address: `https://classroom.google.com/share?url=${link}` },
+  { name: "קלאסרום", icon: classroom, brand: "#25a667", address: `https://classroom.google.com/share?url=${link}`, computerOnly: true },
   { name: "אימייל", icon: envelope, address: `mailto:?subject=${encodeURIComponent(TITLE)}&body=${both.replaceAll("%0A", "%0D%0A")}` },
 ];
 
@@ -55,7 +62,7 @@ function choice<Tag extends "a" | "button">(tag: Tag, look: Look) {
   return element;
 }
 
-function pageChoice(look: typeof PAGES[number]) {
+function pageChoice(look: Page) {
   const page = choice("a", look);
   page.href = look.address;
   page.target = "_blank";
@@ -81,23 +88,28 @@ function copyChoice(status: HTMLElement) {
 }
 
 /** Opens the device's own list of apps. */
-function moreChoice() {
-  const more = choice("button", { name: "עוד", icon: dots });
-  more.type = "button";
-  more.addEventListener("click", () => {
-    navigator.share({ title: TITLE, text: MESSAGE, url: LINK }).catch(() => {}); // closing the list without sharing is fine
+function sheetChoice(look: Look, shared: ShareData) {
+  const sheet = choice("button", look);
+  sheet.type = "button";
+  sheet.addEventListener("click", () => {
+    navigator.share(shared).catch(() => {}); // closing the list without sharing is fine
   });
-  return more;
+  return sheet;
 }
 
 // Some browsers have no such list. The extension's popup leaves it out, because a popup closes as soon as it loses the focus.
 const hasShareSheet = "share" in navigator && location.protocol !== "chrome-extension:";
+const isPhone = !matchMedia("(pointer: fine)").matches; // or a tablet
 
 export function addShareButton(motion: Motion) {
   const button = document.querySelector<HTMLButtonElement>("#share-button")!;
   const choices = document.querySelector<HTMLElement>("#share-choices")!;
   document.querySelector("#share-icon")!.innerHTML = share;
-  choices.append(...PAGES.map(pageChoice), copyChoice(document.querySelector<HTMLElement>("#share-status")!), ...(hasShareSheet ? [moreChoice()] : []));
+  choices.append(
+    ...PAGES.map(page => page.computerOnly && isPhone && hasShareSheet ? sheetChoice(page, { url: LINK }) : pageChoice(page)),
+    copyChoice(document.querySelector<HTMLElement>("#share-status")!),
+    ...(hasShareSheet ? [sheetChoice({ name: "עוד", icon: dots }, { title: TITLE, text: MESSAGE, url: LINK })] : []),
+  );
 
   const show = (shown: boolean) => {
     button.ariaExpanded = String(shown);
