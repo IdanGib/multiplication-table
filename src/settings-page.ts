@@ -1,6 +1,6 @@
 // The settings page: the elasticity switch, the color themes and the share button.
 import type { Motion } from "./motion";
-import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
+import { applyTheme, loadSettings, saveChoice, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
 import { addShareButton } from "./share";
 import { findTheme, THEMES } from "./themes";
@@ -12,7 +12,8 @@ const themeOption = ({ id, name, row, answer }: typeof THEMES[number]) => `
 /** Adds the settings page to `app` and applies the saved settings. */
 export function addSettingsPage(app: HTMLElement, motion: Motion) {
   app.insertAdjacentHTML("beforeend", template);
-  document.querySelector("#themes")!.innerHTML = THEMES.map(themeOption).join("");
+  const themes = document.querySelector("#themes")!;
+  themes.innerHTML = THEMES.map(themeOption).join("");
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
   const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
   const theme = form.elements.namedItem("theme") as RadioNodeList;
@@ -28,11 +29,12 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   elasticity.checked = saved.elastic;
   theme.value = saved.theme;
   apply(saved);
-  form.addEventListener("change", () => {
-    const settings = { elastic: elasticity.checked, theme: theme.value };
-    saveSettings(settings);
-    apply(settings);
-  });
+  const choose = (choice: Partial<Settings>) => {
+    saveChoice(choice);
+    apply({ elastic: elasticity.checked, theme: theme.value });
+  };
+  elasticity.addEventListener("change", () => choose({ elastic: elasticity.checked }));
+  themes.addEventListener("change", () => choose({ theme: theme.value }));
   addShareButton(motion);
 
   const button = document.querySelector<HTMLAnchorElement>("#settings-button")!;

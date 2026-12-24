@@ -24,9 +24,10 @@ export function loadSettings(): Settings {
   return { elastic, theme: findTheme(theme).id };
 }
 
-export function saveSettings(settings: Settings) {
+/** Saves only what someone chose, so everything else follows the defaults above, also when they change. */
+export function saveChoice(choice: Partial<Settings>) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...read(), ...choice }));
   } catch {}
 }
 
