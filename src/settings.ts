@@ -25,7 +25,7 @@ export function loadSettings(): Settings {
 }
 
 /** Saves only what someone chose, so everything else follows the defaults above, also when they change. */
-export function saveChoice(choice: Partial<Settings>) {
+export function saveSettings(choice: Partial<Settings>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...read(), ...choice }));
   } catch {}
