@@ -11,11 +11,11 @@
     <div class="grid gap-[calc(var(--tile)*0.3)] short:my-auto wide:my-0" dir="ltr">
       <!-- The caption says the equation to screen readers. The answer tile is a bigger target for the eye button. -->
       <div class="equation" aria-hidden="true">
-        <span id="column-tile" class="tile bg-primary text-primary-content" data-text="column"></span>
+        <span id="column-tile" class="tile bg-primary text-primary-content [--line:var(--primary-tile-line)]" data-text="column"></span>
         <span class="sign">×</span>
-        <span id="row-tile" class="tile bg-secondary text-secondary-content" data-text="row"></span>
+        <span id="row-tile" class="tile bg-secondary text-secondary-content [--line:var(--secondary-tile-line)]" data-text="row"></span>
         <span class="sign">=</span>
-        <span id="answer-tile" class="tile bg-accent text-accent-content transition-colors in-data-hidden:bg-neutral-content/15 in-data-hidden:text-accent" data-text="answer"></span>
+        <span id="answer-tile" class="tile bg-accent text-accent-content transition-colors [--line:var(--accent-tile-line)] in-data-hidden:bg-neutral-content/15 in-data-hidden:text-(--question-mark)" data-text="answer"></span>
       </div>
       <div class="caption">
         <p class="col-start-2 text-center leading-tight font-medium" role="status" dir="%direction%"><span id="spoken-equation" class="sr-only"></span> <span id="hint"></span></p>
@@ -38,13 +38,13 @@
         <rect x="10.3" y="0.6" width="99.4" height="8.8" rx="4.4" class="fill-primary" />
         <rect x="0.6" y="10.3" width="8.8" height="99.4" rx="4.4" class="fill-secondary" />
         <path id="sheet" class="fill-accent transition-[fill] in-data-[picked=column]:fill-primary in-data-[picked=row]:fill-secondary" />
-        <path clip-path="url(#on-sheet)" class="fill-none stroke-neutral/15 stroke-[0.35] in-data-hidden:stroke-neutral/30" d="M20 10V110M30 10V110M40 10V110M50 10V110M60 10V110M70 10V110M80 10V110M90 10V110M100 10V110M10 20H110M10 30H110M10 40H110M10 50H110M10 60H110M10 70H110M10 80H110M10 90H110M10 100H110" />
+        <path clip-path="url(#on-sheet)" class="fill-none stroke-(--on-sheet)/15 stroke-[0.35] in-data-hidden:stroke-(--on-sheet)/30" d="M20 10V110M30 10V110M40 10V110M50 10V110M60 10V110M70 10V110M80 10V110M90 10V110M100 10V110M10 20H110M10 30H110M10 40H110M10 50H110M10 60H110M10 70H110M10 80H110M10 90H110M10 100H110" />
       </svg>
       <div id="cells" class="relative grid size-full grid-cols-11 grid-rows-11"></div>
-      <svg viewBox="0 0 110 110" class="fill-neutral font-semibold" text-anchor="middle" aria-hidden="true">
-        <g id="column-marker"><circle r="5.5" /><text y="2.05" font-size="5.9" class="fill-primary" data-text="column"></text></g>
-        <g id="row-marker"><circle r="5.5" /><text y="2.05" font-size="5.9" class="fill-secondary" data-text="row"></text></g>
-        <g id="answer-marker"><circle id="answer-drop" r="6.5" /><text y="2.3" font-size="6.6" class="fill-accent" data-text="answer"></text></g>
+      <svg viewBox="0 0 110 110" class="stroke-[0.6] font-semibold" text-anchor="middle" aria-hidden="true">
+        <g id="column-marker"><circle r="5.5" class="fill-primary-content stroke-(--primary-marker-line)" /><text y="2.05" font-size="5.9" class="fill-primary" data-text="column"></text></g>
+        <g id="row-marker"><circle r="5.5" class="fill-secondary-content stroke-(--secondary-marker-line)" /><text y="2.05" font-size="5.9" class="fill-secondary" data-text="row"></text></g>
+        <g id="answer-marker"><circle id="answer-drop" r="6.5" class="fill-accent-content stroke-(--accent-marker-line)" /><text y="2.3" font-size="6.6" class="fill-accent" data-text="answer"></text></g>
       </svg>
     </div>
   </div>

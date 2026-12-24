@@ -1,10 +1,11 @@
-// Stops a build whose color themes would be hard to read or have no name, and says what to change.
+// Stops a build whose colors would be hard to read or have no name, and says what to change. People can paint every part of
+// a theme with every paint, so it looks at every mix that they can make.
 import type { Plugin } from "vite";
-import { LANGUAGES } from "./src/languages/index.ts";
-import { THEMES, type Theme } from "./src/themes.ts";
+import { LANGUAGES, type Language } from "./src/languages/index.ts";
+import { PAINTS, themeColors, THEMES, type Theme } from "./src/themes.ts";
 
-/** The lowest contrast allowed, as WCAG 2 measures it: 4.5 for text, 3 for large text. */
-const LIMITS = { text: 4.5, largeText: 3 };
+/** The lowest contrast allowed, as WCAG 2 measures it. */
+const LIMITS = { text: 4.5, largeText: 3, shape: 3 };
 
 type Color = number[]; // red, green and blue in linear light, each from 0 to 1
 
@@ -25,7 +26,7 @@ const fromOklab = (lab: number[]): Color => times(
   [[4.0767416621, -3.3077115913, 0.2309699292], [-1.2684380046, 2.6097574011, -0.3413193965], [-0.0041960863, -0.7034186147, 1.707614701]],
   times([[1, 0.3963377774, 0.2158037573], [1, -0.1055613458, -0.0638541728], [1, -0.0894841775, -1.291485548]], lab).map(value => value ** 3));
 
-/** `color-mix(in oklab, a share, b)`, which is how styles.css makes the card color from the ground. */
+/** `color-mix(in oklab, a share, b)`, which is how styles.css makes the card color. */
 const mix = (a: Color, share: number, b: Color): Color =>
   fromOklab(toOklab(a).map((value, index) => value * share + toOklab(b)[index] * (1 - share)));
 
@@ -34,26 +35,42 @@ function contrast(a: Color, b: Color) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-/** What is wrong with a theme, one sentence for each problem. */
-function themeProblems(theme: Theme) {
-  const ground = color(theme.ground), answer = color(theme.answer), card = mix(ground, 0.05, WHITE);
+const PARTS = ["column", "row", "answer"] as const;
+const SHADES = PAINTS.flatMap(({ light, dark }) => [light, dark]);
+
+/** A theme as it is, and with every paint on its ground and on one of the parts. What the other parts have changes nothing there. */
+const mixes = (theme: Theme): Theme[] => [theme.ground, ...SHADES].flatMap(ground => PARTS.flatMap(part =>
+  [theme[part], ...SHADES].map(paint => ({ ...theme, ground, [part]: paint }))));
+
+/** What is hard to read in a theme, one sentence for each problem. */
+function readingProblems(theme: Theme) {
+  const names = themeColors(theme), of = (name: string) => color(names[name]);
+  const ground = of("color-neutral"), onGround = of("color-neutral-content"), text = of("color-base-content");
+  const card = mix(text, 0.05, WHITE);
   const checks: [what: string, ratio: number, limit: number][] = [
-    ...(["column", "row", "answer"] as const).map(role =>
-      [`the ground on the ${role} color`, contrast(ground, color(theme[role])), LIMITS.text] as [string, number, number]),
-    ["quiet text (the ground at 70%) on a card", contrast(over(ground, card, 0.7), card), LIMITS.text],
-    ["the question mark of a hidden answer (the answer color on white at 15% over the ground)", contrast(answer, over(WHITE, ground, 0.15)), LIMITS.largeText],
+    ["text on the ground", contrast(onGround, ground), LIMITS.text],
+    ["quiet text (70%) on a card", contrast(over(text, card, 0.7), card), LIMITS.text],
+    ["the question mark of a hidden answer", contrast(of("question-mark"), over(onGround, ground, 0.15)), LIMITS.largeText],
+    ...PARTS.flatMap((part, index): typeof checks => {
+      const name = ["primary", "secondary", "accent"][index];
+      return [
+        [`text on the ${part} color`, contrast(of(`color-${name}-content`), of(`color-${name}`)), LIMITS.text],
+        [`the ${part}'s tile on the ground`, contrast(color(names[`${name}-tile-line`] ?? names[`color-${name}`]), ground), LIMITS.shape],
+      ];
+    }),
   ];
-  return [
-    ...checks.filter(([, ratio, limit]) => ratio < limit)
-      .map(([what, ratio, limit]) => `Theme "${theme.id}": ${what} has a contrast of ${ratio.toFixed(2)}, and needs ${limit}.`),
-    ...LANGUAGES.filter(({ themes }) => !(theme.id in themes)).map(({ code }) => `Theme "${theme.id}" has no name in src/languages/${code}.ts.`),
-  ];
+  return checks.filter(([, ratio, limit]) => ratio < limit)
+    .map(([what, ratio, limit]) => `${what} has a contrast of ${ratio.toFixed(2)}, and needs ${limit}: ${PARTS.map(part => theme[part]).join(", ")} on ${theme.ground}, from "${theme.id}".`);
 }
+
+/** The names that a language lacks. */
+const missingNames = ({ code, themes, paints }: Language) => [[THEMES, themes], [PAINTS, paints]].flatMap(([list, names]) =>
+  (list as { id: string }[]).filter(({ id }) => !(id in names)).map(({ id }) => `"${id}" has no name in src/languages/${code}.ts.`));
 
 export const themeLimits = (): Plugin => ({
   name: "theme-limits",
   buildStart() {
-    const problems = THEMES.flatMap(themeProblems);
-    if (problems.length) this.error(`${problems.join("\n")}\nThe colors are in src/themes.json.`);
+    const problems = [...new Set([...LANGUAGES.flatMap(missingNames), ...THEMES.flatMap(mixes).flatMap(readingProblems)])];
+    if (problems.length) this.error(`${problems.slice(0, 10).join("\n")}\nThe colors are in src/themes.json and src/paints.json.`);
   },
 });

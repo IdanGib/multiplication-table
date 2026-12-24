@@ -4,6 +4,8 @@ import { fill } from "./fill";
 import { Grip } from "./grip";
 import { Motion, type Pull, type Selection } from "./motion";
 import { language } from "./page-language";
+import { addPainting } from "./painting";
+import { loadSettings } from "./settings";
 import { addSettingsPage } from "./settings-page";
 import template from "./table.html?raw";
 
@@ -27,7 +29,7 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
     button.innerHTML = `<span class="block">${row * column}</span>`;
   } else if (row || column) {
     button.textContent = String(row || column);
-    button.className = "header";
+    button.className = `header ${column ? "text-primary-content" : "text-secondary-content"}`;
     button.ariaLabel = fill(column ? table.column : table.row, { column, row });
   } else {
     button.textContent = "×";
@@ -45,6 +47,7 @@ export const motion = new Motion(cells.filter(({ column, row }) => column && row
 let selection: Selection = { column: null, row: null, hidden: false };
 const NO_PULL: Pull = { column: null, row: null, held: false };
 let pull = NO_PULL;
+let painting = false;
 
 function select(change: Partial<Selection>) {
   const { column, row, hidden } = selection;
@@ -62,6 +65,7 @@ function pick(column: number, row: number) {
 }
 
 function hintText({ column, row }: Selection) {
+  if (painting) return language.painting.hint;
   if (column && row) return fill(row === 1 ? table.oneRow : table.rows, { rows: row, inEachRow: column });
   if (column) return table.chooseRow;
   if (row) return table.chooseColumn;
@@ -83,7 +87,7 @@ function render() {
   for (const { button, column: c, row: r } of cells) {
     if (c && r) {
       const covered = complete ? c <= column && r <= row : c === column || r === row;
-      button.className = covered ? "font-semibold" : column || row ? "text-base-content/70" : "";
+      button.className = covered ? "font-semibold text-(--on-sheet)" : column || row ? "text-base-content/70" : "";
       button.ariaLabel = fill(table.square, { column: c, row: r }) + (hidden ? "" : `, ${c * r}`);
       button.ariaPressed = String(c === column && r === row);
     } else if (c || r) {
@@ -130,5 +134,15 @@ for (const target of [eye, document.querySelector<HTMLElement>("#answer-tile")!]
   target.addEventListener("click", () => select({ hidden: !selection.hidden }));
 }
 
-render();
-addSettingsPage(app, motion);
+/** While someone paints, a touch on the table paints it, and a whole equation shows every color. */
+function paint(open: boolean) {
+  painting = open;
+  for (const part of app.children) (part as HTMLElement).inert = open && part.id !== "settings-button";
+  if (open) select({ hidden: false, ...(!(selection.column && selection.row) && { column: 7, row: 8 }) });
+  render();
+}
+
+const settings = loadSettings();
+addSettingsPage(app, motion, settings);
+addPainting(app, motion, settings, paint);
+motion.settle(); // the page starts as it is, without moving there

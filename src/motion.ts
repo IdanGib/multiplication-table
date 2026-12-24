@@ -1,5 +1,6 @@
 import { clamp, headPath, lashesPath, lidsPath, shaftPath, sheetPath } from "./shapes";
 import { Spring } from "./spring";
+import type { Part } from "./themes";
 
 export interface Selection { column: number | null; row: number | null; hidden: boolean }
 
@@ -14,20 +15,26 @@ const element = <T extends Element = SVGGraphicsElement>(id: string) => document
 const SPRINGS = {
   edge: { stiffness: 230, damping: 15, pace: 70 }, // a side of the sheet: one soft overshoot
   bulge: { stiffness: 300, damping: 9, pace: 70 }, // the sheet's sides bowing in and out: several wobbles
-  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers, or the ways to share, leaving and coming back
-  slide: { stiffness: 260, damping: 16, pace: 70 }, // a marker moving along its header
-  pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing
+  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers, the ways to share or the drops of paint, leaving and coming back
+  slide: { stiffness: 260, damping: 16, pace: 70 }, // a marker moving along its header, or a drop on its way
+  pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing, or a drop getting bigger
   squash: { stiffness: 420, damping: 12, pace: 34 }, // an equation tile reacting to a new number, or the settings button to a press
   blink: { stiffness: 420, damping: 20, pace: 36 }, // the eyelids
   spin: { stiffness: 150, damping: 16, pace: 17 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing
 };
-const spring = (kind: keyof typeof SPRINGS) => {
+export const spring = (kind: keyof typeof SPRINGS) => {
   const { stiffness, damping, pace } = SPRINGS[kind];
   return new Spring(0, stiffness, damping, pace);
 };
 
 /** How much still shows of what leaves as `spring` goes to 1. It is gone a little earlier, so the spring's swing back doesn't show specks. */
 const remaining = (spring: Spring) => Math.max(0, 1 - 1.03 * spring.position);
+
+/** The size of one of the things that leave together. `lead` goes from 1 for the first on the way out, and the last on the way back, to -1. */
+export function sizeOf(spring: Spring, lead: number) {
+  const shown = remaining(spring);
+  return shown + Math.max(0, shown * (1 - shown)) * lead;
+}
 
 /**
  * Everything that moves: the sheet over the table, its markers, the equation tiles, the eye and the settings button.
@@ -84,6 +91,7 @@ export class Motion {
   private numbersMoved = false;
   private numbersShown = 1;
   private choices: HTMLElement[] = [];
+  private readonly drawings: (() => void)[] = [];
 
   /** `numbers` are the table's products, row by row. */
   constructor(private readonly numbers: { text: HTMLElement; column: number; row: number }[]) {
@@ -152,6 +160,21 @@ export class Motion {
     this.wake();
   }
 
+  /** Paint lands on a part, and it wobbles. */
+  splash(part: Part) {
+    if (part === "ground") this.lids.velocity = 14; // the eye blinks
+    else this.squash[part].velocity = 7;
+    if (part === "answer") this.bulge.x.velocity = this.bulge.y.velocity = 60;
+    if (part === "column" || part === "row") this[part].size.velocity = 9;
+    this.wake();
+  }
+
+  /** Moves something else with the same springs and frames. `draw` puts it where its springs are. */
+  add(springs: Spring[], draw: () => void) {
+    this.springs.push(...springs);
+    this.drawings.push(draw);
+  }
+
   /** Puts everything in its place without moving there. */
   settle() {
     for (const spring of this.springs) spring.rest();
@@ -179,7 +202,8 @@ export class Motion {
     this.aim(marker.at, factor - 0.5, held);
   }
 
-  private readonly wake = () => {
+  /** Starts the frames after a spring got a new target or speed. */
+  readonly wake = () => {
     if (this.frame) return;
     this.lastTime = performance.now();
     this.frame = requestAnimationFrame(this.tick);
@@ -218,6 +242,7 @@ export class Motion {
     this.drawNumberSizes();
     this.drawSettingsIcon();
     this.drawChoices();
+    for (const draw of this.drawings) draw();
     for (const name of ["column", "row", "answer", "settings"] as const) {
       const amount = clamp(this.squash[name].position, -0.3, 0.3);
       this.parts.squashed[name].style.scale = `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
@@ -264,17 +289,20 @@ export class Motion {
     }
   }
 
+  /** How much something small stretches along the way it moves, when it is elastic. */
+  stretch(velocity: number) {
+    return this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
+  }
+
   private drawMarkers() {
     const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
-    // Elastic markers stretch along the way they move.
-    const stretch = (velocity: number) => this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
     const size = (spring: Spring) => Math.max(0, spring.position);
-    const along = stretch(column.at.velocity), down = stretch(row.at.velocity);
+    const along = this.stretch(column.at.velocity), down = this.stretch(row.at.velocity);
     parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
     parts.rowMarker.setAttribute("transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
     parts.answerMarker.setAttribute("transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position)})`);
     const angle = Math.atan2(bottom.velocity, right.velocity) * 180 / Math.PI;
-    const pulled = stretch(Math.hypot(right.velocity, bottom.velocity));
+    const pulled = this.stretch(Math.hypot(right.velocity, bottom.velocity));
     parts.answerDrop.setAttribute("transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);
   }
 
@@ -300,12 +328,9 @@ export class Motion {
     parts.settingsIcon.style.setProperty("--tint", `${clamp(4 * turned * (1 - turned), 0, 1) * 100}%`);
   }
 
-  /** The first ones lead on the way out, and the last ones on the way back. */
   private drawChoices() {
-    const shown = remaining(this.tuckedIn);
     this.choices.forEach((choice, index) => {
-      const lead = 1 - 2 * index / (this.choices.length - 1); // from 1 for the first to -1 for the last
-      choice.style.scale = String(shown + Math.max(0, shown * (1 - shown)) * lead);
+      choice.style.scale = String(sizeOf(this.tuckedIn, 1 - 2 * index / (this.choices.length - 1)));
     });
   }
 }

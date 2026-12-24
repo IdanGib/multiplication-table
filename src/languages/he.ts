@@ -38,6 +38,7 @@ export const he = {
     elasticity: "גמישות",
     elasticityHint: "הלוח נמתח וקופץ כמו גומי",
     colors: "צבעים",
+    colorsHint: "קחו צבע וצבעו את הלוח",
     language: "שפה",
     share: "שיתוף",
     shareHint: "שלחו את לוח הכפל לחברים",
@@ -50,7 +51,32 @@ export const he = {
     berry: "שמנת, אדום וורוד",
     gold: "תכלת, כחול וזהב",
     forest: "מרווה, חול וחימר",
-    own: "הצבעים שלי", // the theme that the person made
+    own: "הצבעים שלי", // the theme that the person painted
+  },
+
+  // Painting the table. The hint stands under the equation, and screen readers say the rest.
+  painting: {
+    hint: "קחו צבע וצבעו את הלוח",
+    themes: "ערכות מוכנות",
+    paints: "צבעים",
+    light: "%paint% בהיר",
+    dark: "%paint% כהה",
+    parts: "מה לצבוע",
+    column: "לצבוע את הטורים",
+    row: "לצבוע את השורות",
+    answer: "לצבוע את התשובה",
+    ground: "לצבוע את הרקע",
+  },
+
+  paints: {
+    pink: "ורוד",
+    red: "אדום",
+    orange: "כתום",
+    yellow: "צהוב",
+    green: "ירוק",
+    sky: "תכלת",
+    blue: "כחול",
+    purple: "סגול",
   },
 
   share: {
