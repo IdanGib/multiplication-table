@@ -2,11 +2,8 @@
 import { findTheme, themeStyle } from "./themes";
 
 export interface Settings {
-  /**
-   * Whether the sheet stretches and bounces. Not named `elastic`: under that name, devices still hold a `true`
-   * that nobody chose, saved along with a color while elasticity was on by default.
-   */
-  elasticity: boolean;
+  /** Whether the sheet stretches and bounces. */
+  elastic: boolean;
   /** The id of a theme in themes.ts. */
   theme: string;
 }
@@ -23,8 +20,8 @@ function read(): Partial<Settings> {
 }
 
 export function loadSettings(): Settings {
-  const { elasticity = false, theme } = read();
-  return { elasticity, theme: findTheme(theme).id };
+  const { elastic = true, theme } = read();
+  return { elastic, theme: findTheme(theme).id };
 }
 
 export function saveSettings(settings: Settings) {

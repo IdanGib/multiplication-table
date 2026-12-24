@@ -30,12 +30,12 @@ const spring = (kind: keyof typeof SPRINGS) => {
 const remaining = (spring: Spring) => Math.max(0, 1 - 1.03 * spring.position);
 
 /**
- * Everything that moves: the sheet over the table, its markers, the equation tiles, the eye and the settings button.
+ * Everything that moves: the elastic sheet over the table, its markers, the equation tiles, the eye and the settings button.
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
   /** Without elasticity everything glides to its place and lands softly: nothing bounces, bulges or stretches. */
-  elastic = false;
+  elastic = true;
 
   private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
   private readonly bulge = { x: spring("bulge"), y: spring("bulge") };
