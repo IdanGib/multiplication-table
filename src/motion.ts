@@ -14,7 +14,7 @@ const element = <T extends Element = SVGGraphicsElement>(id: string) => document
 const SPRINGS = {
   edge: { stiffness: 230, damping: 15, pace: 70 }, // a side of the sheet: one soft overshoot
   bulge: { stiffness: 300, damping: 9, pace: 70 }, // the sheet's sides bowing in and out: several wobbles
-  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers leaving and coming back
+  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers, or the ways to share, leaving and coming back
   slide: { stiffness: 260, damping: 16, pace: 70 }, // a marker moving along its header
   pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing
   squash: { stiffness: 420, damping: 12, pace: 34 }, // an equation tile reacting to a new number, or the settings button to a press
@@ -25,6 +25,9 @@ const spring = (kind: keyof typeof SPRINGS) => {
   const { stiffness, damping, pace } = SPRINGS[kind];
   return new Spring(0, stiffness, damping, pace);
 };
+
+/** How much still shows of what leaves as `spring` goes to 1. It is gone a little earlier, so the spring's swing back doesn't show specks. */
+const remaining = (spring: Spring) => Math.max(0, 1 - 1.03 * spring.position);
 
 /**
  * Everything that moves: the elastic sheet over the table, its markers, the equation tiles, the eye and the settings button.
@@ -44,9 +47,10 @@ export class Motion {
   private readonly lift = spring("pop"); // 1 while a finger holds the answer, without elasticity
   private readonly emptied = spring("wave"); // 1 when the table's squares are empty
   private readonly settingsIcon = spring("spin");
+  private readonly tuckedIn = spring("wave"); // 1 when the ways to share are inside their button
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
-    this.answerSize, this.lift, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon,
+    this.answerSize, this.lift, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon, this.tuckedIn,
   ];
 
   private readonly parts = {
@@ -76,6 +80,7 @@ export class Motion {
   private lastTime = 0;
   private numbersMoved = false;
   private numbersShown = 1;
+  private choices: HTMLElement[] = [];
 
   /** `numbers` are the table's products, row by row. */
   constructor(private readonly numbers: { text: HTMLElement; column: number; row: number }[]) {
@@ -134,6 +139,13 @@ export class Motion {
     if (this.settingsIcon.target === target) return;
     this.settingsIcon.target = target;
     this.squash.settings.velocity = 6;
+    this.wake();
+  }
+
+  /** Lets the ways to share pop out one after the other, or takes them back. */
+  popOut(choices: HTMLElement[], out: boolean) {
+    this.choices = choices;
+    this.tuckedIn.target = out ? 0 : 1;
     this.wake();
   }
 
@@ -202,6 +214,7 @@ export class Motion {
     this.drawMarkers();
     this.drawNumberSizes();
     this.drawSettingsIcon();
+    this.drawChoices();
     for (const name of ["column", "row", "answer", "settings"] as const) {
       const amount = clamp(this.squash[name].position, -0.3, 0.3);
       this.parts.squashed[name].style.scale = `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
@@ -237,8 +250,7 @@ export class Motion {
 
   /** While the answer is hidden, no number stays in the table. The far ones leave first, and the ones near the answer come back first. */
   private drawNumberSizes() {
-    // Empty a little before the spring arrives, so its swing back doesn't show specks.
-    const shown = Math.max(0, 1 - 1.03 * this.emptied.position);
+    const shown = remaining(this.emptied);
     if (shown === this.numbersShown) return;
     this.numbersShown = shown;
     const { column, row } = this.selection;
@@ -283,5 +295,14 @@ export class Motion {
     parts.settingsIcon.setAttribute("transform", `rotate(${-270 * turned})`);
     parts.settingsIcon.setAttribute("stroke-width", String(5.2 - 2.6 * turned));
     parts.settingsIcon.style.setProperty("--tint", `${clamp(4 * turned * (1 - turned), 0, 1) * 100}%`);
+  }
+
+  /** The first ones lead on the way out, and the last ones on the way back. */
+  private drawChoices() {
+    const shown = remaining(this.tuckedIn);
+    this.choices.forEach((choice, index) => {
+      const lead = 1 - 2 * index / (this.choices.length - 1); // from 1 for the first to -1 for the last
+      choice.style.scale = String(shown + Math.max(0, shown * (1 - shown)) * lead);
+    });
   }
 }

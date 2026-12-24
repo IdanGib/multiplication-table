@@ -1,7 +1,8 @@
-// The settings page: the elasticity switch and the color themes.
+// The settings page: the elasticity switch, the color themes and the share button.
 import type { Motion } from "./motion";
 import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
+import { addShareButton } from "./share";
 import { findTheme, THEMES } from "./themes";
 
 /** A circle in the theme's row and answer colors, the two that tell the themes apart best. A ring marks the chosen one. */
@@ -32,6 +33,7 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
     saveSettings(settings);
     apply(settings);
   });
+  addShareButton(motion);
 
   const button = document.querySelector<HTMLAnchorElement>("#settings-button")!;
   const isOpen = () => location.hash === "#settings";
