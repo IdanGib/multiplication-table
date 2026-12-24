@@ -10,6 +10,7 @@
 @source "./main.ts";
 @source "./settings-page.html";
 @source "./settings-page.ts";
+@source "./share.ts";
 
 @plugin "daisyui" {
   themes: false;
