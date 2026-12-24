@@ -44,6 +44,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Telegram, Facebook, X, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
+- When everything fits on the screen, nothing moves: the page has iOS's bounce turned off. On a screen too low for the table, the whole page scrolls as one.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
 
 ## Colors
