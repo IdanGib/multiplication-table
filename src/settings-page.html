@@ -21,7 +21,10 @@
         <span><span class="font-semibold">%settings.share%</span><br />%settings.shareHint%</span>
         <span id="share-icon" class="grid size-12 shrink-0 place-items-center rounded-full bg-accent text-accent-content [&>svg]:size-5"></span>
       </button>
-      <div id="share-choices" class="grid grid-cols-5 gap-y-3" role="group" aria-labelledby="share-button"></div>
+      <!-- While they are closed, the ways to share take no room to scroll into. Beside the table they keep it, so the page stays centered. -->
+      <div class="grid grid-rows-[1fr] has-inert:grid-rows-[0fr] wide:has-inert:grid-rows-[1fr] motion-safe:has-inert:[transition:grid-template-rows_200ms_ease-in-out_100ms]">
+        <div id="share-choices" class="grid min-h-0 grid-cols-4 gap-y-3 @min-[360px]/app:grid-cols-5 inert:overflow-y-clip" role="group" aria-labelledby="share-button"></div>
+      </div>
       <p id="share-status" class="sr-only" role="status"></p>
     </div>
   </form>
