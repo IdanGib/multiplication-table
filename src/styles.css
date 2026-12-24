@@ -168,11 +168,10 @@
     }
   }
 
-  /* The bar at the top of the screen. It sticks to the edge and has a color of its own, which is how iOS knows to
-     continue the color behind the clock of a home screen app. */
+  /* The bar at the top of the screen. It is sticky and has a color of its own, which is how iOS knows to continue
+     the color behind the clock of a home screen app. Without a `top` it still scrolls with the page. */
   .panel {
     position: sticky;
-    top: 0;
     isolation: isolate;
     display: flex;
     flex-direction: column;
