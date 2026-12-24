@@ -1,9 +1,8 @@
 import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
-import { fill } from "./src/fill.ts";
-import { he } from "./src/languages/he.ts";
 import { THEMES, themeStyle } from "./src/themes.ts";
+import { languages } from "./vite.languages.ts";
 import { offlineList } from "./vite.offline-list.ts";
 import { themeLimits } from "./vite.theme-limits.ts";
 
@@ -11,10 +10,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     themeLimits(),
-    {
-      name: "texts",
-      transformIndexHtml: { order: "pre", handler: html => fill(html, he) },
-    },
+    languages(),
     {
       // Pages start in the default theme, and keep it without JavaScript.
       name: "default-theme",

@@ -16,7 +16,8 @@ async function askForUpdate() {
 }
 
 function start() {
-  navigator.serviceWorker.register("sw.js").catch(() => {}); // a browser can refuse, and the table then needs internet
+  // The worker stands beside the folder of this script, whatever page runs it.
+  navigator.serviceWorker.register(new URL(/* @vite-ignore */ "../sw.js", import.meta.url)).catch(() => {}); // a browser can refuse, and the table then needs internet
   navigator.serviceWorker.addEventListener("message", ({ data }) => {
     outdated = data !== version;
     replaceIfFree();

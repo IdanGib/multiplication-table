@@ -1,7 +1,7 @@
-// The settings page: the elasticity switch, the color themes and the share button.
+// The settings page: the elasticity switch, the color themes, the languages and the share button.
 import { fill } from "./fill";
-import { he as language } from "./languages/he";
 import type { Motion } from "./motion";
+import { language } from "./page-language";
 import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
 import { addShareButton } from "./share";
@@ -11,10 +11,15 @@ import { findTheme, THEMES } from "./themes";
 const themeOption = ({ id, row, answer }: typeof THEMES[number]) => `
   <input type="radio" name="theme" value="${id}" aria-label="${language.themes[id]}" title="${language.themes[id]}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
 
+/** A link to the table in a language, called by its own name. The same ring marks the language of this page. */
+const languageLink = ({ code, name, address }: typeof language.languages[number]) => `
+  <a href="${address}" lang="${code}" hreflang="${code}" ${code === language.code ? 'aria-current="page"' : ""} class="grid h-12 place-items-center rounded-field bg-base-200 px-5 font-medium outline-offset-3 outline-neutral aria-[current=page]:outline-3 focus-visible:outline-5">${name}</a>`;
+
 /** Adds the settings page to `app` and applies the saved settings. */
 export function addSettingsPage(app: HTMLElement, motion: Motion) {
   app.insertAdjacentHTML("beforeend", fill(template, language));
   document.querySelector("#themes")!.innerHTML = THEMES.map(themeOption).join("");
+  document.querySelector("#languages")!.innerHTML = language.languages.map(languageLink).join("");
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
   const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
   const theme = form.elements.namedItem("theme") as RadioNodeList;

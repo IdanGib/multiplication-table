@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "לוח הכפל · Multiplication Table",
-  "short_name": "לוח הכפל",
-  "version": "0.7.3",
-  "description": "לוח כפל אינטראקטיבי: בוחרים טור ושורה ורואים את התוצאה. An interactive times table.",
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "short_name": "__MSG_shortName__",
+  "version": "0.8.0",
+  "description": "__MSG_description__",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -11,8 +12,8 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "לוח הכפל",
-    "default_popup": "popup.html",
+    "default_title": "__MSG_shortName__",
+    "default_popup": "start.html",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

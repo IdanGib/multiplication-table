@@ -19,12 +19,12 @@ The default theme in `src/themes.ts`. The icons and pictures are drawn, so they 
 
 ## Web app (already wired in)
 
-`public/` holds `favicon.ico` (16, 32, 48), `favicon.svg`, `apple-touch-icon.png` (180), `icon-192/512.png`, `icon-maskable-192/512.png`, `og-image.png` (1200×630) and `manifest.webmanifest`. `index.html` links all of them.
+`public/` holds `favicon.ico` (16, 32, 48), `favicon.svg`, `apple-touch-icon.png` (180), `icon-192/512.png`, `icon-maskable-192/512.png` and `og-image.png` (1200×630). `index.html` links them, and `manifest.webmanifest` lists the icons for home screens.
 
 ## Chrome extension (`chrome-extension/`)
 
 - `icons/icon-16/32/48/128.png`. The 128 px icon is 96 px of artwork plus 16 px of transparent padding, as the Chrome Web Store asks.
-- `store/`: the store icon (128), the small promo tile (440×280), the marquee (1400×560) and five screenshots (1280×800): four of the table and one of the settings.
+- `store/`: the store icon (128), the small promo tile (440×280), the marquee (1400×560) and five screenshots (1280×800): four of the table and one of the settings. `store/en/` has the same five screenshots for the store's English page. The tile and the marquee have both languages, because the store takes one for all.
 
 The extension in `extension/` already uses these icons (the build copies them in). Its `manifest.json` references them like this:
 
