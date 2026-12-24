@@ -18,7 +18,9 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
-| `src/themes.ts` | Every color theme: its name and its four colors |
+| `src/themes.ts` | Every color theme: its four colors |
+| `src/languages/he.ts` | Every text |
+| `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
 | `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
@@ -62,12 +64,18 @@ The table works without internet, in the browser and from the home screen, once 
 
 It runs only in the production build: use `npm run build` and `npm run preview`.
 
+## Texts
+
+`src/languages/he.ts` holds every text of the table, the settings, sharing and the share page. To change one, edit it there. HTML shows a text by its name, such as `%settings.title%`, and code reads it as `language.settings.title`.
+
+The texts of `privacy.html`, `extension/popup.html`, `extension/public/manifest.json` and `public/manifest.webmanifest` are in those files.
+
 ## Colors
 
-`src/themes.ts` holds every theme. Each has an id, a Hebrew name and four colors: the column, the row, the answer, and the ground, which also colors all text.
+`src/themes.ts` holds every theme. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/he.ts`.
 
 - To change a color, edit it there.
-- To add or remove a theme, add or remove its line. The settings page follows.
+- To add or remove a theme, add or remove its line and its name. The settings page follows.
 - To change the default, move its line to the top.
 
 The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.

@@ -6,7 +6,7 @@
 </a>
 <div class="layout">
   <section class="panel text-neutral-content">
-    <h1 class="title">לוח הכפל</h1>
+    <h1 class="title">%app.name%</h1>
     <div class="grid gap-[calc(var(--tile)*0.3)] short:my-auto wide:my-0" dir="ltr">
       <!-- The caption says the equation to screen readers. The answer tile is a bigger target for the eye button. -->
       <div class="equation" aria-hidden="true">
@@ -17,7 +17,7 @@
         <span id="answer-tile" class="tile bg-accent text-accent-content transition-colors in-data-hidden:bg-neutral-content/15 in-data-hidden:text-accent" data-text="answer"></span>
       </div>
       <div class="caption">
-        <p class="col-start-2 text-center leading-tight font-medium" role="status" dir="rtl"><span id="spoken-equation" class="sr-only"></span> <span id="hint"></span></p>
+        <p class="col-start-2 text-center leading-tight font-medium" role="status" dir="%direction%"><span id="spoken-equation" class="sr-only"></span> <span id="hint"></span></p>
         <button id="eye" type="button" class="size-(--eye) cursor-pointer rounded-full outline-offset-4 outline-neutral-content focus-visible:outline-3">
           <svg viewBox="-50 -50 100 100" class="fill-none stroke-neutral stroke-[7.5]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <clipPath id="between-lids"><use href="#lids" /></clipPath>
@@ -31,7 +31,7 @@
     </div>
   </section>
   <div class="field">
-    <div id="board" class="board" dir="ltr" role="group" aria-label="בחירת טור ושורה מ־1 עד 10">
+    <div id="board" class="board" dir="ltr" role="group" aria-label="%table.board%">
       <svg viewBox="0 0 110 110" aria-hidden="true">
         <clipPath id="on-sheet"><use href="#sheet" /></clipPath>
         <rect x="10.3" y="0.6" width="99.4" height="8.8" rx="4.4" class="fill-primary" />

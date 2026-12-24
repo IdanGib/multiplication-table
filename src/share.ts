@@ -10,14 +10,14 @@ import dots from "bootstrap-icons/icons/three-dots.svg?raw";
 import x from "bootstrap-icons/icons/twitter-x.svg?raw";
 import whatsapp from "bootstrap-icons/icons/whatsapp.svg?raw";
 import classroom from "./google-classroom.svg?raw";
+import { he as language } from "./languages/he";
 import type { Motion } from "./motion";
 
 const LINK = "https://idangib.github.io/multiplication-table/extension"; // with a slash at the end there is no such page
-const TITLE = "לוח הכפל";
-const MESSAGE = "למה 7 כפול 8 זה 56? מושכים על הלוח ורואים.\nלוח כפל אינטראקטיבי לילדים, חינם ובלי הרשמה";
-const MESSAGE_AND_LINK = `${MESSAGE}\n${LINK}`;
+const { app: { name: TITLE }, share: texts } = language;
+const MESSAGE_AND_LINK = `${texts.message}\n${LINK}`;
 
-const link = encodeURIComponent(LINK), message = encodeURIComponent(MESSAGE), both = encodeURIComponent(MESSAGE_AND_LINK);
+const link = encodeURIComponent(LINK), message = encodeURIComponent(texts.message), both = encodeURIComponent(MESSAGE_AND_LINK);
 
 interface Look {
   name: string;
@@ -37,13 +37,13 @@ interface Page extends Look {
 
 /** Each opens with the message ready to send, except Facebook and Classroom, which take only the link. Brands with close colors aren't side by side. */
 const PAGES: Page[] = [
-  { name: "וואטסאפ", icon: whatsapp, brand: "#25d366", address: `https://wa.me/?text=${both}` },
-  { name: "פייסבוק", icon: facebook, brand: "#0866ff", circle: true, address: `https://www.facebook.com/sharer/sharer.php?u=${link}`, computerOnly: true },
+  { name: texts.whatsapp, icon: whatsapp, brand: "#25d366", address: `https://wa.me/?text=${both}` },
+  { name: texts.facebook, icon: facebook, brand: "#0866ff", circle: true, address: `https://www.facebook.com/sharer/sharer.php?u=${link}`, computerOnly: true },
   { name: "X", icon: x, brand: "#000000", address: `https://x.com/intent/tweet?text=${message}&url=${link}` },
-  { name: "טלגרם", icon: telegram, brand: "#26a5e4", circle: true, address: `https://t.me/share/url?url=${link}&text=${message}` },
+  { name: texts.telegram, icon: telegram, brand: "#26a5e4", circle: true, address: `https://t.me/share/url?url=${link}&text=${message}` },
   { name: "Threads", icon: threads, brand: "#000000", address: `https://www.threads.com/intent/post?text=${message}&url=${link}` },
-  { name: "קלאסרום", icon: classroom, brand: "#25a667", address: `https://classroom.google.com/share?url=${link}`, computerOnly: true },
-  { name: "אימייל", icon: envelope, address: `mailto:?subject=${encodeURIComponent(TITLE)}&body=${both.replaceAll("%0A", "%0D%0A")}` },
+  { name: texts.classroom, icon: classroom, brand: "#25a667", address: `https://classroom.google.com/share?url=${link}`, computerOnly: true },
+  { name: texts.email, icon: envelope, address: `mailto:?subject=${encodeURIComponent(TITLE)}&body=${both.replaceAll("%0A", "%0D%0A")}` },
 ];
 
 /** A round icon over its name. A brand's sign is white on its color. */
@@ -72,13 +72,13 @@ function pageChoice(look: Page) {
 
 /** Copies the message with the link, and says so for a moment. */
 function copyChoice(status: HTMLElement) {
-  const ready = { name: "העתקה", icon: clipboard }, copied = { name: "הועתק", icon: clipboardCheck };
+  const ready = { name: texts.copy, icon: clipboard }, copied = { name: texts.copied, icon: clipboardCheck };
   const copy = choice("button", ready);
   copy.type = "button";
   copy.addEventListener("click", async () => {
     await navigator.clipboard.writeText(MESSAGE_AND_LINK);
     copy.innerHTML = face(copied);
-    status.textContent = "ההודעה והקישור הועתקו";
+    status.textContent = texts.copiedStatus;
     setTimeout(() => {
       copy.innerHTML = face(ready);
       status.textContent = "";
@@ -89,10 +89,10 @@ function copyChoice(status: HTMLElement) {
 
 /** Opens the device's own list of apps. */
 function moreChoice() {
-  const more = choice("button", { name: "עוד", icon: dots });
+  const more = choice("button", { name: texts.more, icon: dots });
   more.type = "button";
   more.addEventListener("click", () => {
-    navigator.share({ title: TITLE, text: MESSAGE, url: LINK }).catch(() => {}); // closing the list without sharing is fine
+    navigator.share({ title: TITLE, text: texts.message, url: LINK }).catch(() => {}); // closing the list without sharing is fine
   });
   return more;
 }

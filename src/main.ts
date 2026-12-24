@@ -1,12 +1,15 @@
 // The table itself, shared by the web page and the extension popup.
 import "./styles.css";
+import { fill } from "./fill";
 import { Grip } from "./grip";
+import { he as language } from "./languages/he";
 import { Motion, type Pull, type Selection } from "./motion";
 import { addSettingsPage } from "./settings-page";
 import template from "./table.html?raw";
 
 const app = document.querySelector<HTMLElement>("#app")!;
-app.insertAdjacentHTML("afterbegin", template);
+app.insertAdjacentHTML("afterbegin", fill(template, language));
+const { table } = language;
 
 const board = document.querySelector<HTMLDivElement>("#board")!;
 const eye = document.querySelector<HTMLButtonElement>("#eye")!;
@@ -25,11 +28,11 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
   } else if (row || column) {
     button.textContent = String(row || column);
     button.className = "header";
-    button.ariaLabel = column ? `טור ${column}` : `שורה ${row}`;
+    button.ariaLabel = fill(column ? table.column : table.row, { column, row });
   } else {
     button.textContent = "×";
     button.className = "header corner";
-    button.ariaLabel = button.title = "ניקוי הבחירה";
+    button.ariaLabel = button.title = table.clear;
   }
   // The board handles pointers itself. Clicks also come from the keyboard and from screen readers.
   button.addEventListener("click", () => pick(column, row));
@@ -59,10 +62,10 @@ function pick(column: number, row: number) {
 }
 
 function hintText({ column, row }: Selection) {
-  if (column && row) return row === 1 ? `שורה אחת, ${column} בשורה` : `${row} שורות, ${column} בכל שורה`;
-  if (column) return "עכשיו בחרו מספר בצד";
-  if (row) return "עכשיו בחרו מספר למעלה";
-  return "משכו על הלוח או בחרו שני מספרים";
+  if (column && row) return fill(row === 1 ? table.oneRow : table.rows, { rows: row, inEachRow: column });
+  if (column) return table.chooseRow;
+  if (row) return table.chooseColumn;
+  return table.start;
 }
 
 function render() {
@@ -72,8 +75,8 @@ function render() {
   const values: Record<string, number | null> = { column, row, answer };
   for (const element of texts) element.textContent = String(values[element.dataset.text!] ?? "?");
   hint.textContent = hintText(selection);
-  spokenEquation.textContent = complete ? `${column} כפול ${row} שווה ${answer ?? "תשובה מוסתרת"}.` : "";
-  eye.title = eye.ariaLabel = hidden ? "להראות את התשובה" : "להסתיר את התשובה";
+  spokenEquation.textContent = complete ? fill(table.equation, { column, row, answer: answer ?? table.hiddenAnswer }) : "";
+  eye.title = eye.ariaLabel = hidden ? table.showAnswer : table.hideAnswer;
   app.dataset.picked = complete ? "both" : column ? "column" : row ? "row" : "none";
   app.toggleAttribute("data-hidden", hidden);
 
@@ -81,7 +84,7 @@ function render() {
     if (c && r) {
       const covered = complete ? c <= column && r <= row : c === column || r === row;
       button.className = covered ? "font-semibold" : column || row ? "text-base-content/70" : "";
-      button.ariaLabel = `טור ${c}, שורה ${r}` + (hidden ? "" : `, ${c * r}`);
+      button.ariaLabel = fill(table.square, { column: c, row: r }) + (hidden ? "" : `, ${c * r}`);
       button.ariaPressed = String(c === column && r === row);
     } else if (c || r) {
       button.ariaPressed = String(c ? c === column : r === row);
