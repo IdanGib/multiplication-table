@@ -23,18 +23,19 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   const apply = (settings: Settings) => {
     applyTheme(settings);
     if (browserBar) browserBar.content = findTheme(settings.theme).ground;
-    motion.elastic = settings.elasticity;
+    motion.elastic = settings.elastic;
   };
 
   const saved = loadSettings();
-  elasticity.checked = saved.elasticity;
+  elasticity.checked = saved.elastic;
   theme.value = saved.theme;
   apply(saved);
-  form.addEventListener("change", () => {
-    const settings = { elasticity: elasticity.checked, theme: theme.value };
-    saveSettings(settings);
-    apply(settings);
-  });
+  const choose = (choice: Partial<Settings>) => {
+    saveSettings(choice);
+    apply({ elastic: elasticity.checked, theme: theme.value });
+  };
+  elasticity.addEventListener("change", () => choose({ elastic: elasticity.checked }));
+  document.querySelector("#themes")!.addEventListener("change", () => choose({ theme: theme.value }));
   addShareButton(motion);
 
   const button = document.querySelector<HTMLAnchorElement>("#settings-button")!;
