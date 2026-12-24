@@ -7,9 +7,9 @@ export const en: Language = {
   locale: "en_US",
 
   app: {
-    name: "Times Table",
-    linkTitle: "Times Table",
-    description: "An interactive times table",
+    name: "Multiplication Table",
+    linkTitle: "Multiplication Table",
+    description: "An interactive multiplication table",
     addToChrome: "Add to Chrome",
   },
 
@@ -38,7 +38,7 @@ export const en: Language = {
     colors: "Colors",
     language: "Language",
     share: "Share",
-    shareHint: "Send the times table to friends",
+    shareHint: "Send the multiplication table to friends",
   },
 
   themes: {
@@ -50,7 +50,7 @@ export const en: Language = {
   },
 
   share: {
-    message: "Why is 7 times 8 equal to 56? Pull across the table and see.\nAn interactive times table for kids, free and with no sign-up",
+    message: "Why is 7 times 8 equal to 56? Pull across the table and see.\nAn interactive multiplication table for kids, free and with no sign-up",
     whatsapp: "WhatsApp",
     facebook: "Facebook",
     telegram: "Telegram",
@@ -64,16 +64,16 @@ export const en: Language = {
 
   extension: {
     name: "לוח הכפל · Multiplication Table",
-    description: "An interactive times table: pull across the table, or pick a column and a row, and see the answer.",
+    description: "An interactive multiplication table: pull across the table, or pick a column and a row, and see the answer.",
   },
 
   extensionPage: {
-    title: "Times Table · App and Chrome extension",
-    description: "An interactive times table: an app for phones and tablets, and a Chrome extension. Free and without ads.",
-    lead: "An interactive times table: an app for phones and tablets, and a Chrome extension that opens with one click from the toolbar. Pull across the table, or pick a number at the top and a number at the side, and see the answer.",
+    title: "Multiplication Table · App and Chrome extension",
+    description: "An interactive multiplication table: an app for phones and tablets, and a Chrome extension. Free and without ads.",
+    lead: "An interactive multiplication table: an app for phones and tablets, and a Chrome extension that opens with one click from the toolbar. Pull across the table, or pick a number at the top and a number at the side, and see the answer.",
     promises: "Free · No ads · Works without internet",
     openInBrowser: "Or open the table in the browser",
-    openTable: "Open the times table",
+    openTable: "Open the multiplication table",
     howToAdd: "How to add the app",
     addFromHere: "Add it to your home screen right from this page, with no app store.",
     addFromPhone: "Open this page on a phone or a tablet and add it to the home screen, with no app store.",

@@ -244,12 +244,15 @@
   }
 
   .title {
-    font-size: 30px;
+    /* A long name gets smaller text, so it stays beside the round button. A letter is about half as wide as its text is high. */
+    --widest: calc((100cqw - 120px) / (var(--letters) * 0.5));
+    font-size: min(30px, var(--widest));
     line-height: 44px; /* level with the round button */
     font-weight: var(--font-weight-semibold);
+    text-align: center;
 
     @variant short {
-      font-size: 24px;
+      font-size: min(24px, var(--widest));
     }
 
     @variant wide {
