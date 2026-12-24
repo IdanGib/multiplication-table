@@ -4,14 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ffffff" />
-  <meta name="description" content="לוח כפל אינטראקטיבי בלחיצה אחת מסרגל הכלים. חינם ובלי פרסומות." />
-  <title>לוח הכפל · תוסף ל-Chrome</title>
+  <meta name="description" content="לוח כפל אינטראקטיבי: אפליקציה לטלפון ולטאבלט, ותוסף ל-Chrome. חינם ובלי פרסומות." />
+  <title>לוח הכפל · אפליקציה ותוסף ל-Chrome</title>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Added to a home screen from here, it opens the table and not this page. -->
+  <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="לוח הכפל · תוסף ל-Chrome" />
-  <meta property="og:description" content="לוח כפל אינטראקטיבי בלחיצה אחת מסרגל הכלים. חינם ובלי פרסומות." />
+  <meta property="og:title" content="לוח הכפל · אפליקציה ותוסף ל-Chrome" />
+  <meta property="og:description" content="לוח כפל אינטראקטיבי: אפליקציה לטלפון ולטאבלט, ותוסף ל-Chrome. חינם ובלי פרסומות." />
   <meta property="og:url" content="https://idangib.github.io/multiplication-table/extension.html" />
   <meta property="og:image" content="https://idangib.github.io/multiplication-table/og-extension.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
@@ -27,12 +29,19 @@
     <div class="grid justify-items-center gap-4 text-center md:justify-items-start md:text-start">
       <img src="/icon-192.png" alt="" width="80" height="80" class="size-20" />
       <h1 class="text-display">לוח הכפל</h1>
-      <p class="text-lead text-base-content/70">לוח כפל אינטראקטיבי בלחיצה אחת מסרגל הכלים של Chrome. מושכים על הלוח, או בוחרים מספר למעלה ומספר בצד, ורואים את התשובה.</p>
+      <p class="text-lead text-base-content/70">לוח כפל אינטראקטיבי: אפליקציה לטלפון ולטאבלט, ותוסף ל-Chrome שנפתח בלחיצה אחת מסרגל הכלים. מושכים על הלוח, או בוחרים מספר למעלה ומספר בצד, ורואים את התשובה.</p>
       <p class="font-medium">חינם · בלי פרסומות · עובד גם בלי אינטרנט</p>
       <!-- Extensions install only on computers: phones and tablets get the web version first. -->
       <a class="btn btn-primary btn-lg hidden pointer-fine:inline-flex" href="https://chromewebstore.google.com/detail/cncaeeidhndpaljaljjnoanholfgggcj">הוספה ל-Chrome</a>
       <a class="link hidden pointer-fine:inline" href="./">או לפתוח את הלוח בדפדפן</a>
       <a class="btn btn-primary btn-lg pointer-fine:hidden" href="./">לפתוח את לוח הכפל</a>
+      <section class="grid gap-2 rounded-box bg-base-200 px-4 py-3 text-start">
+        <h2 class="text-subheading">איך מוסיפים את האפליקציה</h2>
+        <p class="pointer-fine:hidden">מוסיפים אותה למסך הבית ישר מהדף הזה, בלי חנות אפליקציות.</p>
+        <p class="hidden pointer-fine:block">פותחים את הדף הזה בטלפון או בטאבלט ומוסיפים אותה למסך הבית, בלי חנות אפליקציות.</p>
+        <p><span class="font-semibold">iPhone ו-iPad</span><br />לוחצים על ״שיתוף״ (לפעמים הוא בתוך ⋯) ואז על ״הוספה למסך הבית״.</p>
+        <p><span class="font-semibold">Android</span><br />ב-Chrome לוחצים על ⋮ ואז על ״התקנה ויצירת קיצור דרך״ ועל ״התקנה״.</p>
+      </section>
       <p class="text-small text-base-content/70 pointer-fine:hidden">את התוסף מתקינים ב-Chrome במחשב. <a class="link" href="https://chromewebstore.google.com/detail/cncaeeidhndpaljaljjnoanholfgggcj">לדף התוסף בחנות</a></p>
       <a class="link text-small text-base-content/70" href="./privacy.html">מדיניות פרטיות</a>
     </div>

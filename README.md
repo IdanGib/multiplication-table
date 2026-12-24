@@ -11,7 +11,7 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | File | What it is |
 | --- | --- |
 | `index.html` | The web page around the table |
-| `extension.html` | Share page for the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
+| `extension.html` | Share page for the app and the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/table.html` | The table's markup, shared by the page and the extension |
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
