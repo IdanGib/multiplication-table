@@ -1,7 +1,7 @@
 // The settings page: the elasticity switch, the color themes and the share button.
-import { fill } from "./languages";
+import { fill } from "./fill";
+import { he as language } from "./languages/he";
 import type { Motion } from "./motion";
-import { language } from "./page-language";
 import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
 import { addShareButton } from "./share";

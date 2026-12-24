@@ -1,5 +1,5 @@
-// Every color of the app comes from this list. To change a color, edit it here. To add a theme, add a line, and its name
-// in every file of src/languages. The settings page, the web pages and the extension follow. The first theme is the default.
+// Every color of the app comes from this list. To change a color, edit it here. To add a theme, add a line, and its
+// name in src/languages. The settings page, the web pages and the extension follow. The first theme is the default.
 
 interface Theme {
   /** What the browser remembers when someone chooses the theme. Changing it forgets their choice. */
@@ -18,8 +18,6 @@ export const THEMES = [
   { id: "gold", column: "#c4e9ff", row: "#7ea9ff", answer: "#ffd23f", ground: "#1a2f9c" },
   { id: "forest", column: "#8fc7a4", row: "#ffe5b4", answer: "#f1835a", ground: "#1b352f" },
 ] as const satisfies Theme[];
-
-export type ThemeId = typeof THEMES[number]["id"];
 
 /** The theme with this id, or the default when there is none. */
 export const findTheme = (id?: string) => THEMES.find(theme => theme.id === id) ?? THEMES[0];

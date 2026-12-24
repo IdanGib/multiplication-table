@@ -19,8 +19,8 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
 | `src/themes.ts` | Every color theme: its four colors |
-| `src/languages/` | Every text: a file for each language, and the list of languages in `index.ts` |
-| `src/page-language.ts` | Finds the language of the open page |
+| `src/languages/he.ts` | Every text |
+| `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
 | `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
@@ -30,10 +30,9 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
-| `vite.languages.ts` | Puts the texts into `index.html` and `extension.html`, and writes the web app manifest |
 | `vite.offline-list.ts` | Writes `offline.json`: the table's version and the files it needs |
 | `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read |
-| `public/` | Favicons, home-screen and maskable icons, share images |
+| `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
 
@@ -67,19 +66,19 @@ It runs only in the production build: use `npm run build` and `npm run preview`.
 
 ## Texts
 
-`src/languages/he.ts` holds every text of the table, the settings, sharing and the share page. To change one, edit it there. `src/languages/language.ts` says where each text is shown and how much room it has. Code reads the texts from `src/page-language.ts`, and HTML names them, as in `%settings.title%`. The build stops when a text is missing.
+`src/languages/he.ts` holds every text of the table, the settings, sharing and the share page. To change one, edit it there. HTML shows a text by its name, such as `%settings.title%`, and code reads it as `language.settings.title`.
 
-Two places have texts of their own: `privacy.html`, which is one page in Hebrew and English, and the extension's `popup.html` and `manifest.json`.
+The texts of `privacy.html`, `extension/popup.html`, `extension/public/manifest.json` and `public/manifest.webmanifest` are in those files.
 
 ## Colors
 
-`src/themes.ts` holds every theme. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/`.
+`src/themes.ts` holds every theme. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/he.ts`.
 
 - To change a color, edit it there.
-- To add or remove a theme, add or remove its line, and its name in `src/languages/`. The settings page follows.
+- To add or remove a theme, add or remove its line and its name. The settings page follows.
 - To change the default, move its line to the top.
 
-The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Only the drawn icons and images in `public/` and `branding/` don't follow by themselves. They show the default theme.
+The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `public/manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
 
 ## Design system
 

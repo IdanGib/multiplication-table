@@ -1,28 +1,32 @@
-import type { Language } from "./language.ts";
-
-export const he: Language = {
+// Every text of the table, the settings, sharing and extension.html. To change a text, edit it here.
+// HTML shows a text by its name, such as %settings.title%. Numbers go in place of the names inside the texts, such as %row%.
+export const he = {
   code: "he",
   direction: "rtl",
   locale: "he_IL",
 
   app: {
-    name: "לוח הכפל",
-    linkTitle: "לוח הכפל · Multiplication Table",
+    name: "לוח הכפל", // also under the icon on a phone's home screen, which has room for about 12 letters
+    linkTitle: "לוח הכפל · Multiplication Table", // above a link to the table in a chat
     description: "לוח כפל אינטראקטיבי",
     addToChrome: "הוספה ל-Chrome",
   },
 
   table: {
-    board: "בחירת טור ושורה מ־1 עד 10",
-    column: column => `טור ${column}`,
-    row: row => `שורה ${row}`,
-    square: (column, row) => `טור ${column}, שורה ${row}`,
-    clear: "ניקוי הבחירה",
+    // One of these stands under the equation, in a narrow place.
     start: "משכו על הלוח או בחרו שני מספרים",
     chooseRow: "עכשיו בחרו מספר בצד",
     chooseColumn: "עכשיו בחרו מספר למעלה",
-    rows: (rows, inEachRow) => rows === 1 ? `שורה אחת, ${inEachRow} בשורה` : `${rows} שורות, ${inEachRow} בכל שורה`,
-    equation: (column, row, answer) => `${column} כפול ${row} שווה ${answer ?? "תשובה מוסתרת"}.`,
+    oneRow: "שורה אחת, %inEachRow% בשורה",
+    rows: "%rows% שורות, %inEachRow% בכל שורה",
+    // Screen readers say the rest.
+    board: "בחירת טור ושורה מ־1 עד 10",
+    column: "טור %column%",
+    row: "שורה %row%",
+    square: "טור %column%, שורה %row%",
+    clear: "ניקוי הבחירה",
+    equation: "%column% כפול %row% שווה %answer%.",
+    hiddenAnswer: "תשובה מוסתרת", // in place of the answer
     showAnswer: "להראות את התשובה",
     hideAnswer: "להסתיר את התשובה",
   },
@@ -37,6 +41,7 @@ export const he: Language = {
     shareHint: "שלחו את לוח הכפל לחברים",
   },
 
+  // Each theme by the colors of its column, row and answer.
   themes: {
     lagoon: "טורקיז, לילך וכחול",
     sky: "כחול, צהוב וירוק",
@@ -47,6 +52,7 @@ export const he: Language = {
 
   share: {
     message: "למה 7 כפול 8 זה 56? מושכים על הלוח ורואים.\nלוח כפל אינטראקטיבי לילדים, חינם ובלי הרשמה",
+    // Each name stands under its icon, in a place for about 9 letters.
     whatsapp: "וואטסאפ",
     facebook: "פייסבוק",
     telegram: "טלגרם",
@@ -54,10 +60,11 @@ export const he: Language = {
     email: "אימייל",
     copy: "העתקה",
     copied: "הועתק",
-    copiedStatus: "ההודעה והקישור הועתקו",
     more: "עוד",
+    copiedStatus: "ההודעה והקישור הועתקו", // screen readers say it
   },
 
+  // extension.html, the page that shared links open. Names of buttons are as the devices show them.
   extensionPage: {
     title: "לוח הכפל · אפליקציה ותוסף ל-Chrome",
     description: "לוח כפל אינטראקטיבי: אפליקציה לטלפון ולטאבלט, ותוסף ל-Chrome. חינם ובלי פרסומות.",

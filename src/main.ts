@@ -1,9 +1,9 @@
 // The table itself, shared by the web page and the extension popup.
 import "./styles.css";
+import { fill } from "./fill";
 import { Grip } from "./grip";
-import { fill } from "./languages";
+import { he as language } from "./languages/he";
 import { Motion, type Pull, type Selection } from "./motion";
-import { language } from "./page-language";
 import { addSettingsPage } from "./settings-page";
 import template from "./table.html?raw";
 
@@ -28,7 +28,7 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
   } else if (row || column) {
     button.textContent = String(row || column);
     button.className = "header";
-    button.ariaLabel = column ? table.column(column) : table.row(row);
+    button.ariaLabel = fill(column ? table.column : table.row, { column, row });
   } else {
     button.textContent = "×";
     button.className = "header corner";
@@ -62,7 +62,7 @@ function pick(column: number, row: number) {
 }
 
 function hintText({ column, row }: Selection) {
-  if (column && row) return table.rows(row, column);
+  if (column && row) return fill(row === 1 ? table.oneRow : table.rows, { rows: row, inEachRow: column });
   if (column) return table.chooseRow;
   if (row) return table.chooseColumn;
   return table.start;
@@ -75,7 +75,7 @@ function render() {
   const values: Record<string, number | null> = { column, row, answer };
   for (const element of texts) element.textContent = String(values[element.dataset.text!] ?? "?");
   hint.textContent = hintText(selection);
-  spokenEquation.textContent = complete ? table.equation(column, row, answer) : "";
+  spokenEquation.textContent = complete ? fill(table.equation, { column, row, answer: answer ?? table.hiddenAnswer }) : "";
   eye.title = eye.ariaLabel = hidden ? table.showAnswer : table.hideAnswer;
   app.dataset.picked = complete ? "both" : column ? "column" : row ? "row" : "none";
   app.toggleAttribute("data-hidden", hidden);
@@ -84,7 +84,7 @@ function render() {
     if (c && r) {
       const covered = complete ? c <= column && r <= row : c === column || r === row;
       button.className = covered ? "font-semibold" : column || row ? "text-base-content/70" : "";
-      button.ariaLabel = table.square(c, r) + (hidden ? "" : `, ${c * r}`);
+      button.ariaLabel = fill(table.square, { column: c, row: r }) + (hidden ? "" : `, ${c * r}`);
       button.ariaPressed = String(c === column && r === row);
     } else if (c || r) {
       button.ariaPressed = String(c ? c === column : r === row);
