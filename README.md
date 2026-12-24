@@ -23,9 +23,12 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
+| `src/offline-worker.ts` | The service worker, published as `sw.js`: keeps a copy of the table on the device and asks the site for a newer one |
+| `src/offline.ts` | Starts the worker from `index.html`, and replaces an open table when a newer version has arrived |
 | `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/` and copies its icons from `branding/` |
+| `vite.offline-list.ts` | Writes `offline.json`: the table's version and the files it needs |
 | `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read |
 | `public/` | Favicons, home-screen and maskable icons, web app manifest, share image |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
@@ -46,6 +49,18 @@ Hebrew RTL page around an LTR board. Vanilla TypeScript, styled with Tailwind CS
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
 - When everything fits on the screen, nothing moves: the page has iOS's bounce turned off. On a screen too low for the table, the whole page scrolls as one.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
+
+## Offline and updates
+
+The table works without internet, in the browser and from the home screen, once it has been opened with internet. The share page and the privacy page don't: the worker leaves them to the internet.
+
+- Every opening asks the site for `offline.json`. If its version isn't saved yet, the worker downloads that version whole and opens it. After 2 seconds without an answer the saved copy opens, and the download goes on.
+- A table that comes back to the screen asks again, because phones bring it back without opening it anew.
+- An open table is replaced when a newer version has arrived: at once if nobody has touched it since it was opened or came back, otherwise when it leaves the screen.
+- The version is a hash of the built `index.html`, which names its files by their content. So a release that doesn't change the table downloads nothing.
+- To turn this off, revert it. A worker that gets a 404 for `offline.json` deletes its copies and unregisters itself.
+
+It runs only in the production build: use `npm run build` and `npm run preview`.
 
 ## Colors
 
