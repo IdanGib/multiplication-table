@@ -16,7 +16,8 @@ export interface Theme {
 }
 
 /** What gets a color. */
-export type Part = "column" | "row" | "answer" | "ground";
+export const PARTS = ["column", "row", "answer", "ground"] as const;
+export type Part = typeof PARTS[number];
 
 /** The ready themes. The first one is the default. */
 export const THEMES: Theme[] = ready;
