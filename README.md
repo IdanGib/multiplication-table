@@ -16,7 +16,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/table.html` | The table's markup, shared by the page and the extension |
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
-| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles, the eye and the drops of paint |
+| `src/motion.ts` | The springs and the frames of everything that moves, and the table's own movement: the sheet, its markers, the equation tiles and the eye |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
 | `src/painting.html`, `src/painting.ts` | The paint box: the ready themes, the drops of paint, and how they color the table |
@@ -26,9 +26,10 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/languages/` | Every text: a file for each language, and the list of languages in `index.ts` |
 | `src/page-language.ts` | Reads the texts that the build put into the page, in the page's own language |
 | `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
-| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
+| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table, and the round button that leads to it and back |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings and the person's own theme on the device, and applies the chosen theme |
+| `src/fonts/` | Fredoka, with the letters of the app's languages, and its license |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
 | `src/offline-worker.ts` | The service worker, published as `sw.js`: keeps a copy of the table on the device and asks the site for a newer one |
 | `src/offline.ts` | Starts the worker from `index.html`, and replaces an open table when a newer version has arrived |
@@ -41,6 +42,9 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `public/` | Favicons, home-screen and maskable icons, and the pictures for sharing: the Hebrew ones, and the English ones in `en/` |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
+| `tests/app.spec.ts`, `playwright.config.ts` | The tests: what must never break, tried in a browser on the built website and the built extension |
+| `tests/movement-*.txt` | How the sheet moves after a press, with and without elasticity, as the tests recorded it |
+| `.github/workflows/check.yml` | Builds both and runs the tests on every pull request |
 
 ## Behavior
 
@@ -85,7 +89,7 @@ To add a language:
 
 The build then makes its pages, its name on home screens, its link in the settings, its copy for offline use and its popup in the extension. It stops when a text is missing, and names the text. Two things may need more:
 
-- **Letters.** Fredoka has Latin and Hebrew letters. Another script, such as Cyrillic or Arabic, needs a font of its own, added in `src/styles.css`.
+- **Letters.** To stay small, `src/fonts/` has the letters of Hebrew and English only. A language with other Latin letters, such as é, needs a new `fredoka-latin.woff2`, and those letters in its `unicode-range` in `src/styles.css`. The file is cut out of the one in the npm package `@fontsource-variable/fredoka` 5.3.1, by `pyftsubset` of [fontTools](https://fonttools.readthedocs.io/en/latest/subset/): `pyftsubset fredoka-latin-wght-normal.woff2 --unicodes=<the unicode-range> --flavor=woff2 --output-file=fredoka-latin.woff2`. Another script, such as Cyrillic or Arabic, needs a font of its own.
 - **Pictures.** A language can have its own `og-extension.jpg` and `extension-preview.jpg` in its folder in `public/`. Until then it shows the English ones.
 
 Where the languages are:
@@ -130,6 +134,25 @@ npm run preview
 ```
 
 Node.js 22.12.0 or newer.
+
+## Test
+
+```bash
+npx playwright install chromium   # once, and again after Playwright is updated
+npm test                          # builds the website and the extension, then tries them in a browser
+```
+
+`tests/app.spec.ts` tries the few things that must never break, the way people use them:
+
+- In each language, a column and a row show their answer, and the sheet covers it.
+- A pull takes the sheet to the square under the finger, with and without elasticity.
+- The eye hides the answer from eyes and from screen readers, and a touch on the answer shows it again.
+- The device remembers the elasticity and the painted colors.
+- The table opens without internet after one visit, in every language.
+- The sheet moves as it always did. A clock that the test turns by hand gives the same frames on every computer, and the test compares them with the recordings in `tests/movement-*.txt`. After a change of the movement that is meant, `npm test -- --update-snapshots` records it anew, and the change shows in the pull request.
+- The extension, loaded as Chrome loads one, opens in the browser's language and remembers another one that was chosen.
+
+A page that throws an error fails its test too. Every pull request runs all of this (`.github/workflows/check.yml`), so a break shows before the merge.
 
 ## Deploy
 

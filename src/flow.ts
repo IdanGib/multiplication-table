@@ -34,18 +34,18 @@ export function addFlow(app: HTMLElement, motion: Motion) {
     end();
     if (!place || motion.still) return applyTheme(theme);
 
-    const x = place.x, y = place.y - DROP, shape = shapes[part];
-    // The parts of the table are drawn 110 units wide, and the ground in pixels.
-    const { left, top, width } = (part === "ground" ? panel : drawing).getBoundingClientRect(), unit = part === "ground" ? 1 : 110 / width;
-    const set = (name: string, pixels: number) => {
-      gradient.setAttribute(name, String(pixels * unit));
-      panel.style.setProperty(`--${name}`, `${pixels}px`);
-    };
+    const x = place.x, y = place.y - DROP, shape = shapes[part], onGround = part === "ground";
+    const { left, top, width } = (onGround ? panel : drawing).getBoundingClientRect();
+    // The ground is painted in pixels, and the parts of the table are drawn 110 units wide.
+    const set = (name: string, pixels: number) => onGround
+      ? panel.style.setProperty(`--${name}`, `${pixels}px`)
+      : gradient.setAttribute(name, String(pixels * 110 / width));
     set("cx", x - left);
     set("cy", y - top);
-    app.style.setProperty("--old", old[part]);
-    app.style.setProperty("--new", theme[part]);
-    if (part === "ground") panel.toggleAttribute("data-flowing", true);
+    const colored = onGround ? panel : gradient;
+    colored.style.setProperty("--old", old[part]);
+    colored.style.setProperty("--new", theme[part]);
+    if (onGround) panel.toggleAttribute("data-flowing", true);
     else shape.style.fill = "url(#flow)";
 
     // What is written there and changes its color waits for the paint to reach it.

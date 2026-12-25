@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
 import { cpSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { findLanguage, LANGUAGES } from "./src/languages/index.ts";
+import { FALLBACK, findLanguage, LANGUAGES } from "./src/languages/index.ts";
 import { copies, translate } from "./vite.languages.ts";
 import { themeLimits } from "./vite.theme-limits.ts";
 
@@ -13,6 +13,7 @@ export default defineConfig({
   root: path("./extension"),
   base: "./",
   publicDir: path("./extension/public"),
+  define: { LANGUAGES: JSON.stringify(LANGUAGES.map(({ code }) => code)), FALLBACK: JSON.stringify(FALLBACK.code) },
   plugins: [
     tailwindcss(),
     themeLimits(),
@@ -46,6 +47,7 @@ export default defineConfig({
   build: {
     outDir: path("./dist-extension"),
     emptyOutDir: true,
+    modulePreload: { polyfill: false }, // Chrome needs none
     rolldownOptions: { input: { start: path("./extension/start.html") } },
   },
 });

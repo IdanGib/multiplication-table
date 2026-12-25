@@ -32,8 +32,9 @@ export function copies(pages: [copy: string, page: string][]): Pick<Plugin, "con
 /** Puts the texts of a language into a page, and all of them together for src/page-language.ts.
  *  `linkTo` is the way from this page to the table in another language. `page` has the texts that only this page needs. */
 export function translate(html: string, language: Language, linkTo: (other: Language) => string, page = {}) {
+  const { extension, extensionPage, ...texts } = language; // only the build uses these two
   const ofPage: PageLanguage = {
-    ...language,
+    ...texts,
     address: SITE + folderOf(language),
     languages: LANGUAGES.map(other => ({ code: other.code, name: other.name, address: linkTo(other) })),
   };

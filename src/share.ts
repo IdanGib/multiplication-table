@@ -10,7 +10,7 @@ import dots from "bootstrap-icons/icons/three-dots.svg?raw";
 import x from "bootstrap-icons/icons/twitter-x.svg?raw";
 import whatsapp from "bootstrap-icons/icons/whatsapp.svg?raw";
 import classroom from "./google-classroom.svg?raw";
-import type { Motion } from "./motion";
+import { sizeOf, spring, type Motion } from "./motion";
 import { language } from "./page-language";
 
 const LINK = `${language.address}extension`; // with a slash at the end there is no such page
@@ -111,10 +111,15 @@ export function addShareButton(motion: Motion) {
     ...(hasShareSheet ? [moreChoice()] : []),
   );
 
+  const ways = [...choices.children] as HTMLElement[], tuckedIn = spring("wave"); // 1 when they are inside the button
+  motion.add([tuckedIn], () => {
+    ways.forEach((way, index) => way.style.scale = String(sizeOf(tuckedIn, 1 - 2 * index / (ways.length - 1)))); // one after the other
+  });
   const show = (shown: boolean) => {
     button.ariaExpanded = String(shown);
     choices.inert = !shown;
-    motion.popOut([...choices.children] as HTMLElement[], shown);
+    tuckedIn.target = shown ? 0 : 1;
+    motion.wake();
   };
   show(false);
   button.addEventListener("click", () => {

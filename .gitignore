@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 # Chrome extension build
 dist-extension
 multiplication-table-extension.zip
+
+# What Playwright keeps of a test that failed
+test-results

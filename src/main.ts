@@ -15,9 +15,12 @@ const { table } = language;
 
 const board = document.querySelector<HTMLDivElement>("#board")!;
 const eye = document.querySelector<HTMLButtonElement>("#eye")!;
-const hint = document.querySelector<HTMLElement>("#hint")!;
-const spokenEquation = document.querySelector<HTMLElement>("#spoken-equation")!;
-const texts = [...app.querySelectorAll<HTMLElement | SVGTextElement>("[data-text]")];
+
+/** The text of an empty element. Changing it is much cheaper than replacing it, which makes the browser check every `:has()` in the styles again. */
+const textOf = (element: Element) => element.appendChild(new Text());
+const hint = textOf(document.querySelector("#hint")!);
+const spokenEquation = textOf(document.querySelector("#spoken-equation")!);
+const values = [...app.querySelectorAll<HTMLElement | SVGElement>("[data-text]")].map(element => ({ name: element.dataset.text!, text: textOf(element) }));
 
 // Row 0 and column 0 are the headers; their corner clears the selection.
 const cells = Array.from({ length: 11 * 11 }, (_, index) => {
@@ -54,6 +57,7 @@ function select(change: Partial<Selection>) {
   selection = { ...selection, ...change };
   // A pull reports many positions inside one cell; the text only changes between cells.
   if (selection.column !== column || selection.row !== row || selection.hidden !== hidden) render();
+  if (selection.hidden !== hidden) nameSquares();
   motion.follow(selection, pull);
 }
 
@@ -76,10 +80,10 @@ function render() {
   const { column, row, hidden } = selection;
   const complete = column !== null && row !== null;
   const answer = complete && !hidden ? column * row : null;
-  const values: Record<string, number | null> = { column, row, answer };
-  for (const element of texts) element.textContent = String(values[element.dataset.text!] ?? "?");
-  hint.textContent = hintText(selection);
-  spokenEquation.textContent = complete ? fill(table.equation, { column, row, answer: answer ?? table.hiddenAnswer }) : "";
+  const numbers: Record<string, number | null> = { column, row, answer };
+  for (const { name, text } of values) text.data = String(numbers[name] ?? "?");
+  hint.data = hintText(selection);
+  spokenEquation.data = complete ? fill(table.equation, { column, row, answer: answer ?? table.hiddenAnswer }) : "";
   eye.title = eye.ariaLabel = hidden ? table.showAnswer : table.hideAnswer;
   app.dataset.picked = complete ? "both" : column ? "column" : row ? "row" : "none";
   app.toggleAttribute("data-hidden", hidden);
@@ -88,11 +92,17 @@ function render() {
     if (c && r) {
       const covered = complete ? c <= column && r <= row : c === column || r === row;
       button.className = covered ? "font-semibold text-(--on-sheet)" : column || row ? "text-base-content/70" : "";
-      button.ariaLabel = fill(table.square, { column: c, row: r }) + (hidden ? "" : `, ${c * r}`);
       button.ariaPressed = String(c === column && r === row);
     } else if (c || r) {
       button.ariaPressed = String(c ? c === column : r === row);
     }
+  }
+}
+
+/** Names the squares for screen readers. A name tells the square's number, unless the answer is hidden. */
+function nameSquares() {
+  for (const { button, column, row } of cells) {
+    if (column && row) button.ariaLabel = fill(table.square, { column, row }) + (selection.hidden ? "" : `, ${column * row}`);
   }
 }
 
@@ -142,6 +152,7 @@ function paint(open: boolean) {
   render();
 }
 
+nameSquares();
 const settings = loadSettings();
 addSettingsPage(app, motion, settings);
 addPainting(app, motion, settings, paint);
