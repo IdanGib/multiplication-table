@@ -109,11 +109,11 @@ function nameSquares() {
 
 /**
  * Where the pointer is on the board, in cells from the table's inner corner. Headers are below 0.
- * A mouse that pulls from outside the window counts as being at its edge, so what it holds stays in view.
+ * A pull from beyond the field around the board counts as being at its edge, so what it holds stays in view.
  */
 function locate({ clientX, clientY }: PointerEvent) {
-  const { left, top, width, height } = board.getBoundingClientRect(), page = document.body.getBoundingClientRect();
-  const x = clamp(clientX, page.left, page.right), y = clamp(clientY, page.top, page.bottom);
+  const { left, top, width, height } = board.getBoundingClientRect(), field = board.parentElement!.getBoundingClientRect();
+  const x = clamp(clientX, field.left, field.right), y = clamp(clientY, field.top, field.bottom);
   return { x: (x - left) / width * 11 - 1, y: (y - top) / height * 11 - 1 };
 }
 
