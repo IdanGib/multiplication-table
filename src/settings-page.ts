@@ -23,6 +23,9 @@ export function addSettingsPage(app: HTMLElement, motion: Motion, { elasticity }
   addSettingsButton(motion);
 }
 
+/** Places on the slider that catch the handle when a finger pulls it this close to them, in percent. The styles mark them. */
+const ANCHORS = [25, 50, 75], CATCH = 4;
+
 /** The slider's handle moves with the elasticity that it sets, so a finger feels it right there. */
 function addElasticitySlider(motion: Motion, elasticity: number) {
   const slider = document.querySelector<HTMLElement>("#elasticity")!, input = slider.querySelector("input")!;
@@ -42,8 +45,15 @@ function addElasticitySlider(motion: Motion, elasticity: number) {
   };
   input.valueAsNumber = elasticity * 100;
   update();
-  input.addEventListener("input", update);
-  input.addEventListener("change", () => saveSettings({ elastic: motion.elasticity }));
+  let pulled = false; // keys and screen readers go through every percent
+  input.addEventListener("pointerdown", () => pulled = true);
+  for (const type of ["keydown", "change"]) input.addEventListener(type, () => pulled = false);
+  input.addEventListener("input", () => {
+    const { valueAsNumber: value } = input;
+    if (pulled) input.valueAsNumber = ANCHORS.find(anchor => Math.abs(anchor - value) <= CATCH) ?? value;
+    update();
+    saveSettings({ elastic: motion.elasticity });
+  });
 }
 
 function addSettingsButton(motion: Motion) {

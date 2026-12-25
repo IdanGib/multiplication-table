@@ -99,6 +99,11 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     size.target = falls ? 0 : 2;
     motion.wake();
   };
+  /** Where the lower end of a drop is on the screen. */
+  const placeOf = ({ element, paint, x, y }: Drop): Place => {
+    const { left, width, bottom } = element.getBoundingClientRect();
+    return { x: left + width / 2 + x.position * paint.clientWidth, y: bottom + y.position * paint.clientWidth };
+  };
   const sendBack = (drop: Drop) => {
     drop.x.target = drop.y.target = 0;
     drop.size.target = drop === taken ? 1 : 0;
@@ -106,14 +111,14 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   };
 
   let refill = 0, land = () => {};
-  /** Lets a drop fall. Where it lands, `then` hears of it, and a new drop pops up in its place in the row. */
-  const fall = (drop: Drop, to: Place, time: number, then: () => void) => {
+  /** Lets a drop fall. `then` hears where it lands, which is beside `to` when it swings, and a new drop pops up in its place in the row. */
+  const fall = (drop: Drop, to: Place, time: number, then: (place: Place) => void) => {
     send(drop, to, true);
     const timer = window.setTimeout(() => land(), time);
     land = () => {
       clearTimeout(timer);
       land = () => {};
-      then();
+      then(placeOf(drop));
       drop.x.target = drop.y.target = 0;
       drop.size.target = GONE;
       for (const spring of [drop.x, drop.y, drop.size]) spring.rest();
@@ -162,7 +167,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     holder.addEventListener("lostpointercapture", () => {
       holder.removeEventListener("pointermove", follow);
       const part = partAt(at.x, at.y);
-      if (part) fall(drop, at, Math.max(110, event.timeStamp + 200 - performance.now()), () => paint(part, at)); // a short touch brings the drop all the way too
+      if (part) fall(drop, at, Math.max(110, event.timeStamp + 200 - performance.now()), place => paint(part, place)); // a short touch brings the drop all the way too
       else sendBack(drop);
     }, { once: true });
     follow(event);
@@ -194,8 +199,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     steps = [
       window.setTimeout(() => {
         const { left, top, width } = board.getBoundingClientRect();
-        const place = { x: left + width * 0.42, y: top + width * 0.5 };
-        fall(taken, place, 200, () => {
+        fall(taken, { x: left + width * 0.42, y: top + width * 0.5 }, 200, place => {
           show(painted("answer"), place);
           motion.splash("answer");
         });

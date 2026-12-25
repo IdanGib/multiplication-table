@@ -319,15 +319,18 @@
   }
 
   /* The input itself takes the touches and the keys, unseen, and what shows moves with a spring (settings-page.ts):
-     the handle is at `--at`, from 0 to 1. The mark under the slider is its middle. */
+     the handle is at `--at`, from 0 to 1. The marks under it are the anchors there. */
   .slider {
     --grip: 44px; /* a place for a finger, with the handle in its middle */
     --handle: 28px;
     --end: calc((var(--grip) - var(--handle)) / 2);
+    --mark: linear-gradient(var(--color-base-content)) bottom / 2px 5px no-repeat content-box;
     position: relative;
     height: var(--grip);
     margin-inline: calc(-1 * var(--end));
-    background: linear-gradient(var(--color-base-content)) center bottom / 2px 5px no-repeat;
+    padding-inline: calc(var(--grip) / 2 - 1px); /* the marks stand where the middle of the handle goes */
+    background: var(--mark), var(--mark), var(--mark);
+    background-position-x: 25%, 50%, 75%;
 
     &::before,
     &::after {
@@ -361,6 +364,7 @@
     > input {
       position: absolute;
       z-index: 2;
+      inset: 0;
       width: 100%;
       height: 100%;
       opacity: 0;
