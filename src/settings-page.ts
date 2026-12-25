@@ -2,14 +2,17 @@
 import { fill } from "./fill";
 import type { Motion } from "./motion";
 import { language } from "./page-language";
-import { applyTheme, loadSettings, saveSettings, type Settings } from "./settings";
+import { applyTheme, loadSettings, saveSettings, type Choices, type Settings } from "./settings";
 import template from "./settings-page.html?raw";
 import { addShareButton } from "./share";
-import { findTheme, THEMES } from "./themes";
+import type { Theme } from "./themes";
 
 /** A circle in the theme's row and answer colors, the two that tell the themes apart best. A ring marks the chosen one. */
-const themeOption = ({ id, row, answer }: typeof THEMES[number]) => `
-  <input type="radio" name="theme" value="${id}" aria-label="${language.themes[id]}" title="${language.themes[id]}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
+const themeOption = ({ id, row, answer }: Theme) => {
+  const name = language.themes[id as keyof typeof language.themes];
+  return `
+  <input type="radio" name="theme" value="${id}" aria-label="${name}" title="${name}" style="background-image: linear-gradient(90deg, ${row} 50%, ${answer} 50%)" class="size-12 cursor-pointer appearance-none rounded-full border border-neutral/15 bg-origin-border outline-offset-3 outline-neutral checked:outline-3 focus-visible:outline-5 forced-color-adjust-none forced-colors:outline-[CanvasText]" />`;
+};
 
 /** A link to the table in a language, called by its own name. The same ring marks the language of this page. */
 const languageLink = ({ code, name, address }: typeof language.languages[number]) => `
@@ -17,8 +20,9 @@ const languageLink = ({ code, name, address }: typeof language.languages[number]
 
 /** Adds the settings page to `app` and applies the saved settings. */
 export function addSettingsPage(app: HTMLElement, motion: Motion) {
+  const saved = loadSettings(), { themes } = saved;
   app.insertAdjacentHTML("beforeend", fill(template, language));
-  document.querySelector("#themes")!.innerHTML = THEMES.map(themeOption).join("");
+  document.querySelector("#themes")!.innerHTML = themes.map(themeOption).join("");
   document.querySelector("#languages")!.innerHTML = language.languages.map(languageLink).join("");
   const form = document.querySelector<HTMLFormElement>("#settings form")!;
   const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
@@ -26,18 +30,17 @@ export function addSettingsPage(app: HTMLElement, motion: Motion) {
   const browserBar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'); // not in the extension popup
 
   const apply = (settings: Settings) => {
-    applyTheme(settings);
-    if (browserBar) browserBar.content = findTheme(settings.theme).ground;
+    applyTheme(settings.theme);
+    if (browserBar) browserBar.content = settings.theme.ground;
     motion.elastic = settings.elastic;
   };
 
-  const saved = loadSettings();
   elasticity.checked = saved.elastic;
-  theme.value = saved.theme;
+  theme.value = saved.theme.id;
   apply(saved);
-  const choose = (choice: Partial<Settings>) => {
+  const choose = (choice: Partial<Choices>) => {
     saveSettings(choice);
-    apply({ elastic: elasticity.checked, theme: theme.value });
+    apply({ elastic: elasticity.checked, theme: themes.find(({ id }) => id === theme.value)! });
   };
   elasticity.addEventListener("change", () => choose({ elastic: elasticity.checked }));
   document.querySelector("#themes")!.addEventListener("change", () => choose({ theme: theme.value }));

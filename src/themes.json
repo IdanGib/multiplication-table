@@ -1,0 +1,7 @@
+[
+  { "id": "lagoon", "column": "#45e3c8", "row": "#dcc6ff", "answer": "#6199ff", "ground": "#1c1850" },
+  { "id": "sky", "column": "#38c6f4", "row": "#ffd83a", "answer": "#3fd284", "ground": "#0f2540" },
+  { "id": "berry", "column": "#ffeacb", "row": "#ff6b5e", "answer": "#ffaac2", "ground": "#4a0e34" },
+  { "id": "gold", "column": "#c4e9ff", "row": "#7ea9ff", "answer": "#ffd23f", "ground": "#1a2f9c" },
+  { "id": "forest", "column": "#8fc7a4", "row": "#ffe5b4", "answer": "#f1835a", "ground": "#1b352f" }
+]

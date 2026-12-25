@@ -50,6 +50,7 @@ export const he = {
     berry: "שמנת, אדום וורוד",
     gold: "תכלת, כחול וזהב",
     forest: "מרווה, חול וחימר",
+    own: "הצבעים שלי", // the theme that the person made
   },
 
   share: {

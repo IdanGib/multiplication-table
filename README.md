@@ -19,7 +19,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
-| `src/themes.ts` | Every color theme: its four colors |
+| `src/themes.json`, `src/themes.ts` | The ready color themes, four colors each, and what a theme is |
 | `src/languages/` | Every text: a file for each language, and the list of languages in `index.ts` |
 | `src/page-language.ts` | Reads the texts that the build put into the page, in the page's own language |
 | `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
@@ -34,7 +34,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/`, with a popup in every language, and copies its icons from `branding/` |
 | `vite.languages.ts` | Makes `index.html`, `extension.html` and `manifest.webmanifest` in every language |
 | `vite.offline-list.ts` | Writes `offline.json`: the table's version, its page in every language and the files they need |
-| `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read |
+| `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read or has no name |
 | `public/` | Favicons, home-screen and maskable icons, and the pictures for sharing: the Hebrew ones, and the English ones in `en/` |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
@@ -48,7 +48,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. While it is hidden, every number leaves the table and only empty notebook squares stay, so pulling the sheet around never uncovers one. Screen readers don't say the numbers either.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. With the elasticity off, the springs have just enough damping not to bounce: everything keeps the speed it already has and lands softly, and nothing bulges or stretches. With it on, everything sets off just as fast, then bounces and wobbles like rubber. With reduced motion, everything moves at once and in whole cells.
-- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch, a circle for each color theme, in its row and answer colors, and a link for each language. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the theme's in `src/themes.ts`. The share and privacy pages use the chosen theme too.
+- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch, a circle for each color theme, in its row and answer colors, and a link for each language. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to the language's `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus. Phones and tablets leave Facebook and Classroom out: the Facebook app takes over every facebook.com address and shows its feed for this one, and Google shares to Classroom from a phone only through the share sheet.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
@@ -92,11 +92,13 @@ Where the languages are:
 
 ## Colors
 
-`src/themes.ts` holds every theme. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/`.
+`src/themes.json` holds the ready themes. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/`.
 
 - To change a color, edit it there.
 - To add or remove a theme, add or remove its line, and its name in `src/languages/`. The settings page follows.
 - To change the default, move its line to the top.
+
+A device can keep one more theme, the person's own. It has the same form, as `own` beside the other choices in `localStorage`, and the settings page shows it after the ready ones. `loadSettings` in `src/settings.ts` is the one place that joins them. When what is kept is old or broken, the default theme shows.
 
 The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
 
@@ -104,7 +106,7 @@ The build reads every theme and stops, with the reason, if one would be hard to 
 
 The look is defined once, and the rest of the code only refers to it.
 
-- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme in `src/themes.ts` gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. The only colors outside the themes are those of the brands in `src/share.ts`, which stay the same in every theme.
+- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. The only colors outside the themes are those of the brands in `src/share.ts`, which stay the same in every theme.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
 - **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%. While the table's squares are empty, their lines are twice as strong: 15% around the sheet and 30% on it.

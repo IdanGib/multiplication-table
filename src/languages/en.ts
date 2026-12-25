@@ -47,6 +47,7 @@ export const en: Language = {
     berry: "Cream, red and pink",
     gold: "Light blue, blue and gold",
     forest: "Sage, sand and clay",
+    own: "My colors",
   },
 
   share: {
