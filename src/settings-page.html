@@ -9,8 +9,8 @@
         <h3 class="font-semibold">%settings.elasticity%</h3>
         <output id="elasticity-percent" class="font-semibold" aria-hidden="true"></output>
       </div>
-      <p>%settings.elasticityHint%</p>
-      <div id="elasticity" class="slider"><span></span><input type="range" name="elasticity" aria-label="%settings.elasticity%" /></div>
+      <p id="elasticity-hint">%settings.elasticityHint%</p>
+      <div id="elasticity" class="slider"><span></span><input type="range" name="elasticity" aria-label="%settings.elasticity%" aria-describedby="elasticity-hint" /></div>
     </div>
     <a href="#colors" class="flex items-center justify-between gap-4 rounded-box bg-base-200 px-4 py-3 outline-offset-2 outline-base-content focus-visible:outline-3">
       <span><span class="font-semibold">%settings.colors%</span><br />%settings.colorsHint%</span>

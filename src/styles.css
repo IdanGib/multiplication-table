@@ -392,6 +392,17 @@
       outline: 3px solid var(--color-base-content);
       outline-offset: 3px;
     }
+
+    /* High contrast mode leaves out backgrounds, and the bar and its marks are nothing else. So it keeps them, in the mode's colors. */
+    @media (forced-colors: active) {
+      --color-base-content: CanvasText;
+      --color-accent: Highlight;
+      forced-color-adjust: none;
+
+      &::before {
+        border: 1px solid CanvasText;
+      }
+    }
   }
 
   .theme {
