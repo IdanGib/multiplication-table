@@ -44,6 +44,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
 | `tests/app.spec.ts`, `playwright.config.ts` | The tests: what must never break, tried in a browser on the built website and the built extension |
 | `tests/movement-*.txt` | How the sheet moves after a press, with and without elasticity, as the tests recorded it |
+| `.github/workflows/check.yml` | Builds both and runs the tests on every pull request |
 
 ## Behavior
 
@@ -151,7 +152,7 @@ npm test                          # builds the website and the extension, then t
 - The sheet moves as it always did. A clock that the test turns by hand gives the same frames on every computer, and the test compares them with the recordings in `tests/movement-*.txt`. After a change of the movement that is meant, `npm test -- --update-snapshots` records it anew, and the change shows in the pull request.
 - The extension, loaded as Chrome loads one, opens in the browser's language and remembers another one that was chosen.
 
-A page that throws an error fails its test too.
+A page that throws an error fails its test too. Every pull request runs all of this (`.github/workflows/check.yml`), so a break shows before the merge.
 
 ## Deploy
 
