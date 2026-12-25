@@ -207,6 +207,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     if (!steps.length) return;
     steps.forEach(clearTimeout);
     steps = [];
+    land(); // after a pause of the page, the drop can still be on its way
     show(theme);
   };
 
