@@ -180,6 +180,6 @@ npm run package:extension   # also zips it to multiplication-table-extension.zip
 
 ### Publish an update
 
-Upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. The dashboard has a page for each language, with a description and screenshots of its own; those for English are in `store/en/`. The store installs with one click and updates users automatically. Raise `version` in `extension/public/manifest.json` for each new upload.
+Upload the zip in the Chrome Web Store developer dashboard with the images in `branding/chrome-extension/store/`. The dashboard has a page for each language, with a description and screenshots of its own: `store/` has the Hebrew ones, and `store/en/` the English ones. The store installs with one click and updates users automatically. Raise `version` in `extension/public/manifest.json` for each new upload.
 
 To try a local build instead, choose **Load unpacked** and pick `dist-extension/`.

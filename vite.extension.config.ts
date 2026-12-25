@@ -31,7 +31,7 @@ export default defineConfig({
       },
       generateBundle() {
         for (const { code, app, extension } of LANGUAGES) {
-          const messages = { name: { message: extension.name }, shortName: { message: app.name }, description: { message: extension.description } };
+          const messages = { name: { message: app.name }, description: { message: extension.description } };
           this.emitFile({ type: "asset", fileName: `_locales/${code}/messages.json`, source: JSON.stringify(messages, null, 2) });
         }
       },

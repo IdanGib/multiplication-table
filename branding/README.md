@@ -24,7 +24,7 @@ The default theme, the first one in `src/themes.json`. The icons and pictures ar
 ## Chrome extension (`chrome-extension/`)
 
 - `icons/icon-16/32/48/128.png`. The 128 px icon is 96 px of artwork plus 16 px of transparent padding, as the Chrome Web Store asks.
-- `store/`: the store icon (128), the small promo tile (440×280), the marquee (1400×560) and five screenshots (1280×800): four of the table and one of the settings. `store/en/` has the same five screenshots for the store's English page. The tile and the marquee have both languages, because the store takes one for all.
+- `store/`: the store icon (128), the small promo tile (440×280), the marquee (1400×560) and five screenshots (1280×800), the most that the store takes: four of the table and one of painting it. `store/` has them for the store's Hebrew page, and `store/en/` for its English one. The tile and the marquee are in English only, because the store takes one for all languages.
 
 The extension in `extension/` already uses these icons (the build copies them in). Its `manifest.json` references them like this:
 
