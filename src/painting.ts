@@ -19,7 +19,6 @@ const themeOption = (id: string) => `
 
 const DROP = "M0-15C4-8 11-2 11 5A11 11 0 0 1-11 5C-11-2-4-8 0-15Z", DROP_VIEW = "-13 -18 26 36";
 const GONE = -4; // the size of a drop that has fallen, until a new one pops up
-const WAY = 90; // how long a drop stays over a part before the part tries its color, in milliseconds
 
 /** The light shades, and the dark ones after them. The drop that is taken has an edge in the other shade, so it shows on every color. */
 const COLORS = [
@@ -144,7 +143,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     return y < top + width / 11 ? "column" : x < left + width / 11 ? "row" : "answer";
   };
 
-  /** The drop follows the finger, and the part under it shows the color. Letting go drops it there. Beside the table it goes back. */
+  /** The drop follows the finger. Letting go drops it on the part under it, which gets its color only then. Beside the table it goes back. */
   const hold = (event: PointerEvent, drop: Drop) => {
     if (!event.isPrimary || event.button !== 0) return;
     land();
@@ -153,26 +152,17 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     if (drop !== taken) sendBack(taken);
     take(drop);
     const holder = event.currentTarget as HTMLElement;
-    let part: Part | null = null, stay = 0, at: Place;
-    const tryColor = () => show(part ? painted(part) : theme, at);
+    let at: Place;
     const follow = ({ clientX: x, clientY: y }: PointerEvent) => {
       at = { x, y };
       send(drop, at);
-      const under = partAt(x, y);
-      if (under === part) return;
-      part = under;
-      // What the drop only passes over keeps its color.
-      show(theme);
-      clearTimeout(stay);
-      stay = window.setTimeout(tryColor, WAY);
     };
     holder.setPointerCapture(event.pointerId);
     holder.addEventListener("pointermove", follow);
     holder.addEventListener("lostpointercapture", () => {
       holder.removeEventListener("pointermove", follow);
-      clearTimeout(stay);
-      const target = part;
-      if (target) fall(drop, at, Math.max(110, event.timeStamp + 200 - performance.now()), () => paint(target, at)); // a short touch brings the drop all the way too
+      const part = partAt(at.x, at.y);
+      if (part) fall(drop, at, Math.max(110, event.timeStamp + 200 - performance.now()), () => paint(part, at)); // a short touch brings the drop all the way too
       else sendBack(drop);
     }, { once: true });
     follow(event);
