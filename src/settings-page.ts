@@ -1,4 +1,4 @@
-// The settings page: the elasticity switch, the way to the colors, the languages and the share button. And the round button that
+// The settings page: the elasticity slider, the way to the colors, the languages and the share button. And the round button that
 // leads to it and back.
 import droplet from "bootstrap-icons/icons/droplet-fill.svg?raw";
 import { fill } from "./fill";
@@ -14,19 +14,46 @@ const languageLink = ({ code, name, address }: typeof language.languages[number]
   <a href="${address}" lang="${code}" hreflang="${code}" ${code === language.code ? 'aria-current="page"' : ""} class="grid h-12 place-items-center rounded-field bg-base-200 px-5 font-medium outline-offset-3 outline-base-content aria-[current=page]:outline-3 focus-visible:outline-5">${name}</a>`;
 
 /** Adds the settings page to `app` and applies the saved elasticity. */
-export function addSettingsPage(app: HTMLElement, motion: Motion, { elastic }: Settings) {
+export function addSettingsPage(app: HTMLElement, motion: Motion, { elasticity }: Settings) {
   app.insertAdjacentHTML("beforeend", fill(template, language));
   document.querySelector("#colors-icon")!.innerHTML = droplet;
   document.querySelector("#languages")!.innerHTML = language.languages.map(languageLink).join("");
-  const form = document.querySelector<HTMLFormElement>("#settings form")!;
-  const elasticity = form.elements.namedItem("elasticity") as HTMLInputElement;
-  elasticity.checked = motion.elastic = elastic;
-  elasticity.addEventListener("change", () => {
-    motion.elastic = elasticity.checked;
-    saveSettings({ elastic: elasticity.checked });
-  });
+  addElasticitySlider(motion, elasticity);
   addShareButton(motion);
   addSettingsButton(motion);
+}
+
+/** Places on the slider that catch the handle when a finger pulls it this close to them, in percent. The styles mark them. */
+const ANCHORS = [25, 50, 75], CATCH = 4;
+
+/** The slider's handle moves with the elasticity that it sets, so a finger feels it right there. */
+function addElasticitySlider(motion: Motion, elasticity: number) {
+  const slider = document.querySelector<HTMLElement>("#elasticity")!, input = slider.querySelector("input")!;
+  const percent = document.querySelector<HTMLElement>("#elasticity-percent")!;
+  const handle = spring("slide"); // along the slider as along a header of the table, from 0 to 10
+  motion.add([handle], () => {
+    const at = clamp(handle.position, 0, 10), pressed = clamp(Math.abs(handle.position - at) * 0.2, 0, 0.4); // against an end of the slider
+    const longer = 1 + motion.stretch(handle.velocity) - pressed;
+    slider.style.setProperty("--at", String(at / 10));
+    slider.style.setProperty("--shape", `${longer} ${1 - (longer - 1) / 2}`);
+  });
+  const update = () => {
+    motion.elasticity = input.valueAsNumber / 100;
+    input.ariaValueText = percent.textContent = `${input.value}%`;
+    handle.target = input.valueAsNumber / 10;
+    motion.wake();
+  };
+  input.valueAsNumber = elasticity * 100;
+  update();
+  let pulled = false; // keys and screen readers go through every percent
+  input.addEventListener("pointerdown", () => pulled = true);
+  for (const type of ["keydown", "change"]) input.addEventListener(type, () => pulled = false);
+  input.addEventListener("input", () => {
+    const { valueAsNumber: value } = input;
+    if (pulled) input.valueAsNumber = ANCHORS.find(anchor => Math.abs(anchor - value) <= CATCH) ?? value;
+    update();
+    saveSettings({ elastic: motion.elasticity });
+  });
 }
 
 function addSettingsButton(motion: Motion) {

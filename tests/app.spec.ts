@@ -23,7 +23,7 @@ const middleOf = async (page: Page, column: number, row: number) => {
   return [x + width / 2, y + height / 2] as const;
 };
 const equation = (page: Page) => page.locator(".equation");
-const elasticity = (page: Page) => page.getByRole("switch");
+const elasticity = (page: Page) => page.getByRole("slider");
 
 /** The squares that the sheet covers: from which column and row, to which. */
 const sheet = (page: Page) => page.locator("#sheet").evaluate((path: SVGPathElement) => {
@@ -31,10 +31,13 @@ const sheet = (page: Page) => page.locator("#sheet").evaluate((path: SVGPathElem
   return [x, y, x + width, y + height].map(edge => Math.round(edge / 10));
 });
 
-/** Opens the table with the elasticity on or off. */
-async function open(page: Page, elastic: boolean) {
+/** What must hold without elasticity, at half of it, where the slider starts, and at its most. */
+const ELASTICITIES = ["0", "50", "100"];
+
+/** Opens the table with an elasticity, in percent. */
+async function open(page: Page, percent: string) {
   await page.goto("#settings");
-  await elasticity(page).setChecked(elastic);
+  await elasticity(page).fill(percent);
   await page.locator("#settings-button").click();
 }
 
@@ -56,9 +59,9 @@ for (const [address, { name, code, direction, table }] of [["", he], ["en/", en]
   });
 }
 
-for (const elastic of [true, false]) {
-  test(`a pull takes the sheet to the square under the finger, ${elastic ? "with" : "without"} elasticity`, async ({ page }) => {
-    await open(page, elastic);
+for (const percent of ELASTICITIES) {
+  test(`a pull takes the sheet to the square under the finger, with an elasticity of ${percent}%`, async ({ page }) => {
+    await open(page, percent);
     await page.mouse.move(...await middleOf(page, 2, 3));
     await page.mouse.down();
     await expect(equation(page)).toHaveText("2 × 3 = 6");
@@ -92,8 +95,8 @@ test("the eye hides the answer, and a touch on the answer shows it again", async
 
 test("the device remembers the elasticity and the painted colors", async ({ page }) => {
   await page.goto("#settings");
-  await expect(elasticity(page)).toBeChecked();
-  await elasticity(page).uncheck();
+  await expect(elasticity(page)).toHaveValue("50");
+  await elasticity(page).fill("20");
 
   // Takes the last drop, the darkest, and lets it fall on the columns' header.
   await page.goto("#colors");
@@ -106,7 +109,7 @@ test("the device remembers the elasticity and the painted colors", async ({ page
   await page.reload();
   await expect(tile).toHaveCSS("background-color", paint);
   await page.goto("#settings");
-  await expect(elasticity(page)).not.toBeChecked();
+  await expect(elasticity(page)).toHaveValue("20");
 });
 
 test("the table opens without internet after one visit, in every language", async ({ page, context }) => {
@@ -127,12 +130,12 @@ test("the table opens without internet after one visit, in every language", asyn
   expect(missing.filter(file => file.includes("/assets/"))).toEqual([]);
 });
 
-for (const elastic of [true, false]) {
-  test(`the sheet moves as it always did, ${elastic ? "with" : "without"} elasticity`, async ({ page }) => {
+for (const percent of ELASTICITIES) {
+  test(`the sheet moves as it always did, with an elasticity of ${percent}%`, async ({ page }) => {
     // The test turns the clock by hand, so every frame comes at the same time on every computer.
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await open(page, elastic);
+    await open(page, percent);
     await page.clock.runFor(3000); // everything has come to rest
     // Frames come every 16 milliseconds. The press comes right on one, so the first frame is as long as the others.
     await page.clock.runFor(16 - await page.evaluate(() => performance.now() % 16));
@@ -151,7 +154,7 @@ for (const elastic of [true, false]) {
     }
     // A thousandth is finer than anyone sees, and the same in every version of the browser.
     const rounded = moments.join("\n").replace(/\d+\.\d+/g, number => Number(number).toFixed(3));
-    expect(rounded).toMatchSnapshot(`movement-${elastic ? "with" : "without"}-elasticity.txt`);
+    expect(rounded).toMatchSnapshot(`movement-${percent}.txt`);
   });
 }
 

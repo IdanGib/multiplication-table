@@ -2,8 +2,8 @@
 import { isTheme, THEMES, themeStyle, type Theme } from "./themes";
 
 export interface Settings {
-  /** Whether the sheet stretches and bounces. */
-  elastic: boolean;
+  /** How much the sheet stretches and bounces, from 0 to 1. */
+  elasticity: number;
   /** All the themes on this device: the ready ones, and the person's own after them. */
   themes: Theme[];
   /** The chosen one. */
@@ -12,7 +12,8 @@ export interface Settings {
 
 /** What the device keeps: only what someone chose. */
 interface Choices {
-  elastic: boolean;
+  /** The elasticity. It was once a switch: devices may still keep on, which is the same as half, or off. */
+  elastic: number | boolean;
   /** The id of the chosen theme. */
   theme: string;
   /** The person's own theme. */
@@ -31,9 +32,9 @@ function read(): Partial<Choices> {
 }
 
 export function loadSettings(): Settings {
-  const { elastic = true, theme, own } = read();
+  const { elastic = 0.5, theme, own } = read();
   const themes = isTheme(own) ? [...THEMES, { ...own, id: "own" }] : THEMES;
-  return { elastic, themes, theme: themes.find(({ id }) => id === theme) ?? THEMES[0] };
+  return { elasticity: elastic === true ? 0.5 : Number(elastic), themes, theme: themes.find(({ id }) => id === theme) ?? THEMES[0] };
 }
 
 /** Saves only what someone chose, so everything else follows the defaults above, also when they change. */

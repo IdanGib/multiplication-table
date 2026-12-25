@@ -1,3 +1,4 @@
+import { relate } from "./elasticity";
 import { clamp, lashesPath, lidsPath, sheetPath } from "./shapes";
 import { Spring } from "./spring";
 import type { Part } from "./themes";
@@ -7,7 +8,7 @@ export interface Selection { column: number | null; row: number | null; hidden: 
 /** Where a finger pulls the sheet's far edges to, in cells. An axis that isn't being pulled is null. `held` is true from the press on. */
 export interface Pull { column: number | null; row: number | null; held: boolean }
 
-const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
+const STEP = 0.004; // seconds; the sheet's sides bow with its speed, which changes within a frame
 const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of jumping
 const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
@@ -16,30 +17,18 @@ export const set = (element: Element, name: string, value: string) => {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 };
 
-/** Every kind of movement. Less damping wobbles for longer. `pace` is the speed without elasticity. */
+/** Every kind of movement, as it feels without elasticity and at half of it. `relate` makes everything between them and beyond. */
 const SPRINGS = {
-  edge: { stiffness: 230, damping: 15, pace: 70 }, // a side of the sheet: one soft overshoot
-  bulge: { stiffness: 300, damping: 9, pace: 70 }, // the sheet's sides bowing in and out: several wobbles
-  wave: { stiffness: 230, damping: 15, pace: 26 }, // the table's numbers, the ways to share or the drops of paint, leaving and coming back
-  slide: { stiffness: 260, damping: 16, pace: 70 }, // a marker moving along its header, or a drop on its way
-  pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing, or a drop getting bigger
-  squash: { stiffness: 420, damping: 12, pace: 34 }, // an equation tile reacting to a new number, or the settings button to a press
-  blink: { stiffness: 420, damping: 20, pace: 36 }, // the eyelids
-  spin: { stiffness: 150, damping: 16, pace: 17 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing. Also paint that flows over a part
+  edge: { firm: 70, elastic: 15.4, wobble: 1.99 }, // a side of the sheet: one soft overshoot
+  bulge: { firm: 70, elastic: 17.5, wobble: 3.82 }, // the sheet's sides bowing in and out: several wobbles
+  wave: { firm: 26, elastic: 15.4, wobble: 1.99 }, // the table's numbers, the ways to share or the drops of paint, leaving and coming back
+  slide: { firm: 70, elastic: 16.4, wobble: 1.98 }, // a marker moving along its header, a drop on its way, or the handle of a slider
+  pop: { firm: 40, elastic: 20.8, wobble: 2.37 }, // a marker or the answer appearing, or a drop getting bigger
+  squash: { firm: 34, elastic: 20.7, wobble: 3.38 }, // an equation tile reacting to a new number, or the settings button to a press
+  blink: { firm: 36, elastic: 20.9, wobble: 2.01 }, // the eyelids
+  spin: { firm: 17, elastic: 12.4, wobble: 1.51 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing. Also paint that flows over a part
 };
-export const spring = (kind: keyof typeof SPRINGS) => {
-  const { stiffness, damping, pace } = SPRINGS[kind];
-  return new Spring(0, stiffness, damping, pace);
-};
-
-/** How much still shows of what leaves as `spring` goes to 1. It is gone a little earlier, so the spring's swing back doesn't show specks. */
-const remaining = (spring: Spring) => Math.max(0, 1 - 1.03 * spring.position);
-
-/** The size of one of the things that leave together. `lead` goes from 1 for the first on the way out, and the last on the way back, to -1. */
-export function sizeOf(spring: Spring, lead: number) {
-  const shown = remaining(spring);
-  return shown + Math.max(0, shown * (1 - shown)) * lead;
-}
+export const spring = (kind: keyof typeof SPRINGS) => new Spring(0, SPRINGS[kind]);
 
 /**
  * Moves the sheet over the table, its markers, the equation tiles and the eye, and whatever else is added to them.
@@ -47,10 +36,10 @@ export function sizeOf(spring: Spring, lead: number) {
  */
 export class Motion {
   /**
-   * Without elasticity everything glides to its place and lands softly: nothing bounces, bulges or stretches.
+   * From 0, where everything goes straight to its place, to 1, where it stretches and wobbles the most.
    * The settings page sets it before anything moves.
    */
-  elastic!: boolean;
+  elasticity!: number;
 
   private readonly sheet = { left: spring("edge"), right: spring("edge"), top: spring("edge"), bottom: spring("edge") };
   private readonly bulge = { x: spring("bulge"), y: spring("bulge") };
@@ -59,7 +48,7 @@ export class Motion {
   private readonly answerSize = spring("pop");
   private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash") };
   private readonly lids = spring("blink");
-  private readonly lift = spring("pop"); // 1 while a finger holds the answer, without elasticity
+  private readonly lift = spring("pop"); // 1 while a finger holds the answer
   private readonly emptied = spring("wave"); // 1 when the table's squares are empty
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
@@ -95,7 +84,6 @@ export class Motion {
   constructor(private readonly numbers: { text: HTMLElement; column: number; row: number }[]) {
     this.reduced.addEventListener("change", this.wake);
     window.addEventListener("resize", this.wake); // the eye keeps looking at the answer
-    this.draw();
   }
 
   /** When the device asks for reduced motion, everything moves at once and in whole cells. */
@@ -103,9 +91,13 @@ export class Motion {
     return this.reduced.matches;
   }
 
-  /** Without elasticity, and unless the device asks for reduced motion, everything glides. */
-  get glides() {
-    return !this.elastic && !this.still;
+  /** How firmly a finger holds the sheet: 1 without elasticity, where it takes the sheet along, to 0 from half on, where the sheet chases it. */
+  get hold() {
+    return this.still ? 0 : Math.max(0, this.relate(1, 0));
+  }
+
+  private relate(firm: number, elastic: number) {
+    return relate(this.elasticity, firm, elastic);
   }
 
   /** Sends everything to where `selection` puts it, or to the finger while the sheet is being pulled. */
@@ -116,7 +108,7 @@ export class Motion {
     this.aimMarker(this.column, column, pulledColumn !== null);
     this.aimMarker(this.row, row, pulledRow !== null);
     this.answerSize.target = column && row ? 1 : 0;
-    this.lift.target = pull.held && this.glides ? 1 : 0;
+    this.lift.target = pull.held ? 1 : 0;
     // With one factor the sheet covers its whole column or row.
     sheet.left.target = column && !row ? column - 1 : 0;
     this.aim(sheet.right, column ?? (row ? 10 : 0), pulledColumn !== null);
@@ -136,10 +128,10 @@ export class Motion {
     this.wake();
   }
 
-  /** The finger lets go at this speed, in cells a second. What it held glides on from there. */
+  /** The finger lets go at this speed, in cells a second, after everything got its new place. What it held goes on from there. */
   letGo(columnSpeed: number, rowSpeed: number) {
-    for (const spring of [this.sheet.right, this.column.at]) spring.velocity += columnSpeed;
-    for (const spring of [this.sheet.bottom, this.row.at]) spring.velocity += rowSpeed;
+    for (const spring of [this.sheet.right, this.column.at]) spring.letGo(columnSpeed, this.elasticity);
+    for (const spring of [this.sheet.bottom, this.row.at]) spring.letGo(rowSpeed, this.elasticity);
   }
 
   /** Paint lands on a part, and it wobbles. */
@@ -163,16 +155,16 @@ export class Motion {
     this.draw();
   }
 
-  /** How far the sheet's edge follows a finger. Past the table's edges an elastic sheet resists, and a plain one stops. */
+  /** How far the sheet's edge follows a finger. It resists past the table's edges, and without elasticity it stops there. */
   private reach(edge: number | null) {
     if (edge === null || this.still) return null;
     const inside = clamp(edge, 1, 10);
-    return this.elastic ? inside + Math.max(-0.6, (edge - inside) * 0.22) : inside;
+    return inside + Math.max(-0.6, (edge - inside) * this.relate(0, 0.22));
   }
 
-  /** An elastic value chases the finger that holds it. Without elasticity the finger takes it along. */
+  /** Everything goes to its target by itself, also when a finger presses. From then on the finger holds it. */
   private aim(spring: Spring, target: number, held: boolean) {
-    if (held && this.glides) spring.carry(target);
+    if (held && this.held.includes(spring)) spring.carry(target, this.hold);
     else spring.target = target;
   }
 
@@ -194,14 +186,11 @@ export class Motion {
   private readonly tick = (time: number) => {
     const elapsed = clamp((time - this.lastTime) / 1000, 0, LONGEST_FRAME);
     this.lastTime = time;
-    if (this.elastic && !this.still) {
-      for (let left = elapsed; left > 0; left -= STEP) this.step(Math.min(STEP, left));
-    } else {
+    if (this.still) {
       this.bulge.x.target = this.bulge.y.target = 0;
-      for (const spring of this.springs) {
-        if (this.still) spring.rest();
-        else spring.glide(elapsed);
-      }
+      for (const spring of this.springs) spring.rest();
+    } else {
+      for (let left = elapsed; left > 0; left -= STEP) this.step(Math.min(STEP, left));
     }
     const moving = this.springs.some(spring => spring.moving);
     if (moving) this.draw();
@@ -212,9 +201,10 @@ export class Motion {
   private step(seconds: number) {
     const { right, bottom } = this.sheet;
     // Pulling one way pinches the other sides in, like rubber; they wobble back afterwards.
-    this.bulge.x.target = clamp(-(bottom.velocity * 0.13 + right.velocity * 0.1), -4.5, 4.5);
-    this.bulge.y.target = clamp(-(right.velocity * 0.13 + bottom.velocity * 0.1), -4.5, 4.5);
-    for (const spring of this.springs) spring.step(seconds, this.held.includes(spring));
+    const across = this.relate(0, 0.13), along = this.relate(0, 0.1);
+    this.bulge.x.target = clamp(-(bottom.velocity * across + right.velocity * along), -4.5, 4.5);
+    this.bulge.y.target = clamp(-(right.velocity * across + bottom.velocity * along), -4.5, 4.5);
+    for (const spring of this.springs) spring.step(seconds, this.elasticity, this.held.includes(spring));
   }
 
   private draw() {
@@ -231,8 +221,10 @@ export class Motion {
     const left = 10.3 + sheet.left.position * 10, top = 10.3 + sheet.top.position * 10;
     const right = Math.max(left, 9.7 + sheet.right.position * 10), bottom = Math.max(top, 9.7 + sheet.bottom.position * 10);
     const width = right - left, height = bottom - top;
-    const x = clamp(bulge.x.position * Math.min(1, height / 40), -width * 0.16, width * 0.16);
-    const y = clamp(bulge.y.position * Math.min(1, width / 40), -height * 0.16, height * 0.16);
+    // The sides bow by less than a square, so the numbers that ride along stay readable.
+    const farX = Math.min(8.5, width * 0.16), farY = Math.min(8.5, height * 0.16);
+    const x = clamp(bulge.x.position * Math.min(1, height / 40), -farX, farX);
+    const y = clamp(bulge.y.position * Math.min(1, width / 40), -farY, farY);
     // Sides that lie along the headers stay straight.
     set(this.parts.sheet, "d", sheetPath({ left, top, right, bottom },
       { left: sheet.left.position > 0.3 ? x : 0, top: sheet.top.position > 0.3 ? y : 0, right: x, bottom: y }));
@@ -255,7 +247,7 @@ export class Motion {
 
   /** While the answer is hidden, no number stays in the table. The far ones leave first, and the ones near the answer come back first. */
   private drawNumberSizes() {
-    const shown = remaining(this.emptied);
+    const shown = this.remaining(this.emptied);
     if (shown === this.numbersShown) return;
     this.numbersShown = shown;
     const { column, row } = this.selection;
@@ -266,15 +258,26 @@ export class Motion {
     }
   }
 
-  /** How much something small stretches along the way it moves, when it is elastic. */
+  /** How much something small stretches along the way it moves. */
   stretch(velocity: number) {
-    return this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
+    return Math.min(0.4, Math.abs(velocity) * this.relate(0, 0.016));
   }
 
-  /** The scale of what reacts to a touch or a new number: wider and lower when it is elastic, and otherwise just bigger. */
+  /** The scale of what reacts to a touch or a new number: just bigger without elasticity, and wider and lower with it. */
   squashed(spring: Spring) {
     const amount = clamp(spring.position, -0.3, 0.3);
-    return `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
+    return `${1 + amount} ${1 + amount * (2 * this.hold - 1)}`;
+  }
+
+  /** How much still shows of what leaves as `spring` goes to 1. It is gone a little earlier, so the spring's swing back doesn't show specks. */
+  private remaining(spring: Spring) {
+    return Math.max(0, 1 - (1 + 0.03 * Math.max(1, this.relate(0, 1) ** 2)) * spring.position);
+  }
+
+  /** The size of one of the things that leave together. `lead` goes from 1 for the first on the way out, and the last on the way back, to -1. */
+  sizeOf(spring: Spring, lead: number) {
+    const shown = this.remaining(spring);
+    return shown + Math.max(0, shown * (1 - shown)) * lead;
   }
 
   private drawMarkers() {
@@ -283,7 +286,7 @@ export class Motion {
     const along = this.stretch(column.at.velocity), down = this.stretch(row.at.velocity);
     set(parts.columnMarker, "transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
     set(parts.rowMarker, "transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
-    set(parts.answerMarker, "transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position)})`);
+    set(parts.answerMarker, "transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position * this.hold)})`);
     const angle = Math.atan2(bottom.velocity, right.velocity) * 180 / Math.PI;
     const pulled = this.stretch(Math.hypot(right.velocity, bottom.velocity));
     set(parts.answerDrop, "transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);

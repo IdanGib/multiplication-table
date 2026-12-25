@@ -117,9 +117,9 @@ board.addEventListener("pointerdown", event => {
   const start = locate(event);
   if (start.x < 0 && start.y < 0) return; // the corner is a plain button
   // Pulling from a header moves its own factor; pulling from inside the table moves both.
-  const { glides } = motion, cellSize = board.clientWidth / 11;
-  const column = start.x >= 0 ? new Grip(start.x, cellSize, glides) : null;
-  const row = start.y >= 0 ? new Grip(start.y, cellSize, glides) : null;
+  const { hold } = motion, cellSize = board.clientWidth / 11;
+  const column = start.x >= 0 ? new Grip(start.x, cellSize, hold) : null;
+  const row = start.y >= 0 ? new Grip(start.y, cellSize, hold) : null;
   const follow = (move: PointerEvent) => {
     const { x, y } = locate(move);
     column?.move(x, move.timeStamp);
@@ -132,10 +132,9 @@ board.addEventListener("pointerdown", event => {
   board.addEventListener("lostpointercapture", ({ timeStamp }) => {
     board.removeEventListener("pointermove", follow);
     pull = NO_PULL;
-    if (!glides) return motion.follow(selection, pull);
     const across = column?.letGo(timeStamp), down = row?.letGo(timeStamp);
-    motion.letGo(across?.speed ?? 0, down?.speed ?? 0);
     select({ ...(across && { column: across.square }), ...(down && { row: down.square }) });
+    motion.letGo(across?.speed ?? 0, down?.speed ?? 0);
   }, { once: true });
   follow(event);
 });
