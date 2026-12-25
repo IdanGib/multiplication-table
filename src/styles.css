@@ -69,9 +69,10 @@
 }
 
 /* The table fits its own box, not the window, so the page and the extension popup share these layouts:
-   the equation above the table, the same but smaller in a short box, and side by side in a wide box. */
+   the equation above the table, the same but smaller in a short box, and side by side in a wide box. A small
+   phone on its side is wide only while the colors are open, because they leave the table little height. */
 @custom-variant short (@container app (max-height: 680px));
-@custom-variant wide (@container app (min-aspect-ratio: 1/1) and (min-width: 640px));
+@custom-variant wide (@container app (((min-aspect-ratio: 1/1) and (min-width: 640px)) or (min-aspect-ratio: 8/5)));
 
 @layer components {
   /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
@@ -259,6 +260,7 @@
     background-color: var(--color-base-100);
     user-select: none;
     -webkit-touch-callout: none;
+    forced-color-adjust: none; /* paint keeps its color, and the white under it */
 
     @media (prefers-reduced-motion: no-preference) {
       transition: grid-template-rows 200ms ease-in-out;
@@ -294,7 +296,6 @@
     scale: var(--size);
     appearance: none;
     cursor: pointer;
-    forced-color-adjust: none;
 
     /* A bigger place for a finger. */
     &::after {
@@ -310,10 +311,6 @@
 
     &:focus-visible {
       outline-width: 5px;
-    }
-
-    @media (forced-colors: active) {
-      outline-color: CanvasText;
     }
   }
 
@@ -336,7 +333,6 @@
     position: relative;
     padding: 3px 0 2px;
     cursor: grab;
-    forced-color-adjust: none;
 
     svg {
       display: block;

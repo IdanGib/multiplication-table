@@ -168,7 +168,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   document.querySelector("#parts")!.append(...(["column", "row", "answer", "ground"] as const).map(part => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "btn btn-primary absolute inset-x-0 top-full z-1 mx-auto mt-2 w-max not-focus-visible:sr-only";
+    button.className = "btn btn-primary absolute inset-x-0 top-full z-1 mx-auto mt-2 w-max outline-neutral-content not-focus-visible:sr-only";
     button.textContent = texts[part];
     button.addEventListener("click", () => paint(part));
     return button;
