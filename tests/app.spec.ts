@@ -76,12 +76,14 @@ test("the eye hides the answer, and a touch on the answer shows it again", async
   const answer = square(page, 7, 8), itsPlace = fill(he.table.square, { column: 7, row: 8 });
   await answer.click();
   await expect(answer).toHaveAccessibleName(`${itsPlace}, 56`);
+  await expect(page.locator("#spoken-equation")).toHaveText(fill(he.table.equation, { column: 7, row: 8, answer: 56 }));
 
   await page.locator("#eye").click();
   await expect(equation(page)).toHaveText("7 × 8 = ?");
   // No number stays in the table to read the answer from, for eyes or for screen readers.
   await expect(answer.locator("span")).toBeHidden();
   await expect(answer).toHaveAccessibleName(itsPlace);
+  await expect(page.locator("#spoken-equation")).toHaveText(fill(he.table.equation, { column: 7, row: 8, answer: he.table.hiddenAnswer }));
 
   await page.locator("#answer-tile").click();
   await expect(equation(page)).toHaveText("7 × 8 = 56");
