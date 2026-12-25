@@ -22,6 +22,9 @@ export default defineConfig({
   ],
   // Relative asset URLs work on GitHub Pages (/multiplication-table/) and at any other path.
   base: "./",
+  // The preview answers as GitHub Pages does. With Vite's own header for other sites (`Vary: Origin`), browsers don't
+  // find the files that the worker saved, and the table doesn't open without internet.
+  preview: { cors: false },
   build: {
     modulePreload: { polyfill: false }, // no page preloads a script
     rolldownOptions: {

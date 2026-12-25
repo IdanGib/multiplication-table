@@ -42,6 +42,8 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `public/` | Favicons, home-screen and maskable icons, and the pictures for sharing: the Hebrew ones, and the English ones in `en/` |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
+| `tests/app.spec.ts`, `playwright.config.ts` | The tests: what must never break, tried in a browser on the built website and the built extension |
+| `tests/movement-*.txt` | How the sheet moves after a press, with and without elasticity, as the tests recorded it |
 
 ## Behavior
 
@@ -131,6 +133,25 @@ npm run preview
 ```
 
 Node.js 22.12.0 or newer.
+
+## Test
+
+```bash
+npx playwright install chromium   # once, and again after Playwright is updated
+npm test                          # builds the website and the extension, then tries them in a browser
+```
+
+`tests/app.spec.ts` tries the few things that must never break, the way people use them:
+
+- In each language, a column and a row show their answer, and the sheet covers it.
+- A pull takes the sheet to the square under the finger, with and without elasticity.
+- The eye hides the answer from eyes and from screen readers, and a touch on the answer shows it again.
+- The device remembers the elasticity and the painted colors.
+- The table opens without internet after one visit, in every language.
+- The sheet moves as it always did. A clock that the test turns by hand gives the same frames on every computer, and the test compares them with the recordings in `tests/movement-*.txt`. After a change of the movement that is meant, `npm test -- --update-snapshots` records it anew, and the change shows in the pull request.
+- The extension, loaded as Chrome loads one, opens in the browser's language and remembers another one that was chosen.
+
+A page that throws an error fails its test too.
 
 ## Deploy
 
