@@ -271,7 +271,6 @@
     z-index: 2;
     display: grid;
     grid-template-rows: 0fr;
-    overflow-x: clip; /* a drop that swings past the side of a phone's screen never makes the page wider */
     background-color: var(--color-base-100);
     user-select: none;
     -webkit-touch-callout: none;
@@ -294,9 +293,15 @@
     }
   }
 
-  /* Everything fits on the screen while someone paints, so a drop that swings below it shows no scrollbar. */
+  /* Everything fits on the screen while someone paints, so a drop that swings below it shows no scrollbar.
+     The page also clips it, so a drop that swings past the side of a phone's screen never makes the page wider.
+     A clip in one direction on the box would cut the drops above and below it in Safari (webkit.org/b/271457). */
   :root:has(#colors:target) {
     overflow: hidden;
+
+    body {
+      overflow: clip;
+    }
   }
 
   .theme {
