@@ -1,7 +1,7 @@
 // Painting the table like a coloring book: take a drop of paint and touch the part that gets its color, or pull the drop onto it.
 import { fill } from "./fill";
 import { addFlow, type Place } from "./flow";
-import { sizeOf, spring, type Motion } from "./motion";
+import { spring, type Motion } from "./motion";
 import { language } from "./page-language";
 import template from "./painting.html?raw";
 import { saveSettings, type Settings } from "./settings";
@@ -218,7 +218,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     for (const { element, paint, lead, x, y, size } of drops) {
       const stretch = motion.stretch(Math.hypot(x.velocity, y.velocity)), angle = Math.atan2(y.velocity, x.velocity);
       paint.style.translate = `${x.position * 100}% ${y.position * 100 * 26 / 36}%`;
-      paint.style.transform = `scale(${sizeOf(closed, lead) * Math.max(0, 1 + 0.25 * size.position)}) rotate(${angle}rad) scale(${1 + stretch}, ${1 - stretch / 2}) rotate(${-angle}rad)`;
+      paint.style.transform = `scale(${motion.sizeOf(closed, lead) * Math.max(0, 1 + 0.25 * size.position)}) rotate(${angle}rad) scale(${1 + stretch}, ${1 - stretch / 2}) rotate(${-angle}rad)`;
       element.style.zIndex = Math.hypot(x.position, y.position) > 0.05 ? "2" : ""; // on its way it is over the others
     }
   });

@@ -1,25 +1,34 @@
-/** For a value held by a finger: it follows its target closely. */
-const TIGHT = { stiffness: 900, damping: 40 };
+import { relate } from "./elasticity";
 
-/** A value on its way to `target`: `step` bounces past it like rubber, and `glide` lands on it softly. */
+/** How one kind of movement feels. */
+export interface Feel {
+  /** The pace without elasticity: it covers 90% of one unit in about `4 / firm` seconds and stops there. */
+  firm: number;
+  /** The pace at half elasticity. */
+  elastic: number;
+  /** How much it swings around its target at half elasticity. 1 is not at all. */
+  wobble: number;
+}
+
+/** What a finger holds chases it closely. */
+const HELD = { elastic: 31.3, wobble: 1.44 };
+
+/** A value on its way to `target`, as a damped spring moves it. */
 export class Spring {
   velocity = 0;
   private goal: number;
-  private rate: number; // of the glide under way
+  private distance = 1; // from where it set off
 
-  /** `pace` is for gliding: it covers 90% of one unit in about `4 / pace` seconds. */
-  constructor(public position: number, private readonly stiffness: number, private readonly damping: number, private readonly pace: number) {
+  constructor(public position: number, private readonly feel: Feel) {
     this.goal = position;
-    this.rate = pace;
   }
 
   get target() {
     return this.goal;
   }
 
-  /** The farther a glide goes, the longer it takes: about one and a half times as long for nine squares as for one. */
   set target(target: number) {
-    if (target !== this.goal) this.rate = this.pace / Math.max(0.1, Math.abs(target - this.position)) ** 0.2;
+    if (target !== this.goal) this.distance = Math.max(0.1, Math.abs(target - this.position));
     this.goal = target;
   }
 
@@ -27,28 +36,34 @@ export class Spring {
     return Math.abs(this.position - this.target) > 0.002 || Math.abs(this.velocity) > 0.02;
   }
 
-  /** Advances by `seconds`, and may overshoot on the way. */
-  step(seconds: number, tight = false) {
-    const stiffness = tight ? TIGHT.stiffness : this.stiffness;
-    const damping = tight ? TIGHT.damping : this.damping;
-    this.velocity += ((this.target - this.position) * stiffness - this.velocity * damping) * seconds;
-    this.position += this.velocity * seconds;
+  /** Without elasticity, nine squares take about one and a half times as long as one. */
+  private rate(elasticity: number, { firm, elastic }: Feel) {
+    return 1 / relate(elasticity, this.distance ** 0.2 / firm, 1 / elastic);
   }
 
-  /** Advances by `seconds` as a spring with just enough damping not to bounce. It keeps the speed that it already has. */
-  glide(seconds: number) {
-    const offset = this.position - this.target;
-    let push = this.velocity + this.rate * offset;
-    if (push * offset < 0) push = 0; // any faster, and it would pass the target
-    const fade = Math.exp(-this.rate * seconds), left = offset + push * seconds;
+  /** Advances by `seconds`. This is the exact movement of a spring, so the length of the steps doesn't matter. */
+  step(seconds: number, elasticity: number, held: boolean) {
+    const feel = held ? { ...this.feel, ...HELD } : this.feel;
+    const rate = this.rate(elasticity, feel), damping = 1 / relate(elasticity, 1, feel.wobble);
+    const decay = rate * damping, swing = rate * Math.sqrt(1 - damping ** 2);
+    const offset = this.position - this.target, push = this.velocity + decay * offset;
+    const fade = Math.exp(-decay * seconds), turned = Math.cos(swing * seconds);
+    const reached = swing ? Math.sin(swing * seconds) / swing : seconds; // without a swing it goes straight on
+    const left = offset * turned + push * reached;
     this.position = this.target + left * fade;
-    this.velocity = (push - this.rate * left) * fade;
+    this.velocity = (push * turned - offset * swing ** 2 * reached - decay * left) * fade;
   }
 
-  /** Moves the target and the value together, as a finger does. A glide that is still under way goes on. */
-  carry(target: number) {
-    this.position += target - this.goal;
+  /** Moves the target with the finger that holds it. The value goes along by `hold`, from 0 to 1, and springs after it for the rest. */
+  carry(target: number, hold: number) {
+    this.position += (target - this.goal) * hold;
     this.goal = target;
+  }
+
+  /** Goes on at `speed` when a finger lets go, but no faster than what brings it to its target without passing it. */
+  letGo(speed: number, elasticity: number) {
+    const limit = (this.target - this.position) * this.rate(elasticity, this.feel);
+    this.velocity += limit > 0 ? Math.min(speed, limit) : Math.max(speed, limit);
   }
 
   rest() {

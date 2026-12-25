@@ -2,7 +2,7 @@
 
 **[Open the web app](https://idangib.github.io/multiplication-table/)** ([in English](https://idangib.github.io/multiplication-table/en/)) · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
-An interactive multiplication table (לוח הכפל) for young readers. The answer is a sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and children can paint the table in colors of their own, and a settings page turns the elasticity on or off, changes the language and shares the table.
+An interactive multiplication table (לוח הכפל) for young readers. The answer is a sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and children can paint the table in colors of their own, and a settings page sets the elasticity, changes the language and shares the table.
 
 In Hebrew and English, with a page that follows the direction of the language around a board that always runs from left to right. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT) and, for Google Classroom, [Simple Icons](https://simpleicons.org/) (CC0), are bundled, so nothing loads from other sites.
 
@@ -18,6 +18,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
 | `src/motion.ts` | The springs and the frames of everything that moves, and the table's own movement: the sheet, its markers, the equation tiles and the eye |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
+| `src/elasticity.ts` | The one formula from the elasticity, a number from 0 to 1, to everything that it changes |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
 | `src/painting.html`, `src/painting.ts` | The paint box: the ready themes, the drops of paint, and how they color the table |
 | `src/flow.ts` | How a new color flows out from where a drop of paint lands |
@@ -43,19 +44,19 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
 | `tests/app.spec.ts`, `playwright.config.ts` | The tests: what must never break, tried in a browser on the built website and the built extension |
-| `tests/movement-*.txt` | How the sheet moves after a press, with and without elasticity, as the tests recorded it |
+| `tests/movement-*.txt` | How the sheet moves after a press, with an elasticity of 0, 50 and 100%, as the tests recorded it |
 | `.github/workflows/check.yml` | Builds both and runs the tests on every pull request |
 
 ## Behavior
 
-- Pulling across the table takes the sheet along with the finger or pointer and picks both factors. Pulling along a header changes only its own factor. A press sends the sheet straight to the pressed number. A pull picks it up there without a jump and keeps it under the finger, and when the finger lets go on the move, the sheet carries on into the square ahead (`src/grip.ts`). With the elasticity on, the sheet stretches to the finger instead. Past the table's edges it resists, then springs back.
+- Pulling across the table takes the sheet along with the finger or pointer and picks both factors. Pulling along a header changes only its own factor. A press sends the sheet straight to the pressed number. Without elasticity, a pull picks it up there without a jump and keeps it under the finger, and when the finger lets go on the move, the sheet carries on into the square ahead (`src/grip.ts`). The more elastic it is, the more it chases the finger instead, from half elasticity on completely. Past the table's edges it resists, then springs back.
 - Tapping a number in the table picks both its factors. Tapping a header picks its factor and keeps the other; with one factor, the sheet covers that whole column or row.
 - The × corner clears the selection.
 - The line under the equation says what to do next, then describes the answer ("8 שורות, 7 בכל שורה").
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. While it is hidden, every number leaves the table and only empty notebook squares stay, so pulling the sheet around never uncovers one. Screen readers don't say the numbers either.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
-- All movement runs on damped springs and stops when they settle. With the elasticity off, the springs have just enough damping not to bounce: everything keeps the speed it already has and lands softly, and nothing bulges or stretches. With it on, everything sets off just as fast, then bounces and wobbles like rubber. With reduced motion, everything moves at once and in whole cells.
-- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch, the way to the colors, a link for each language and the share button. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
+- All movement runs on damped springs and stops when they settle. Without elasticity the springs have just enough damping not to bounce: everything keeps the speed it already has and lands softly, and nothing bulges or stretches. With more of it everything stretches farther and wobbles longer, like rubber. With reduced motion, everything moves at once and in whole cells.
+- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has a slider for the elasticity, whose handle moves with the elasticity that it sets, the way to the colors, a link for each language and the share button. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
 - The colors open over the table (`#colors`), which moves down and fits the room that is left, with a whole equation on it so every color shows. On top is a circle for each ready theme, in its row and answer colors, and under them the drops of paint, each color in light and in dark. One drop is always taken, and with a mouse it is the pointer. A touch on the table paints the column, the row, the answer or the ground with it, and a drop can also be pulled there. The part keeps its color until the drop is let go: then the drop falls, its color flows out from there over the whole part, and a new drop pops up in its place. Beside the table it goes back unused. While someone paints, a touch picks no number. With the keyboard and screen readers, a button for each part paints it.
 - What someone paints becomes their own theme, with a circle beside the ready ones. Until they have painted, a drop shows how: it falls on the table and colors it for a moment.
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to the language's `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus. Phones and tablets leave Facebook and Classroom out: the Facebook app takes over every facebook.com address and shows its feed for this one, and Google shares to Classroom from a phone only through the share sheet.
@@ -121,7 +122,7 @@ The look is defined once, and the rest of the code only refers to it.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
 - **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%. While the table's squares are empty, their lines are twice as strong: 15% around the sheet and 30% on it.
-- **Movement** is the eight springs named at the top of `src/motion.ts`. With the elasticity off, they glide to their targets at their own `pace`, without bouncing. With it on, their `stiffness` and `damping` make them bounce. With reduced motion they rest at once.
+- **Movement** is the eight springs named at the top of `src/motion.ts`. Each has the pace that it has without elasticity (`firm`), and the pace (`elastic`) and the swing (`wobble`) that it has at half of it. `relate` in `src/elasticity.ts` makes every other elasticity from these two, and also how far things stretch, bow and follow the finger. What must stay readable has a limit of its own, which holds at every elasticity. With reduced motion they rest at once.
 - **The system is closed.** Tailwind's own colors, radii, weights and text sizes are switched off in `@theme`, so a class from outside the system produces nothing.
 
 ## Develop
@@ -145,7 +146,7 @@ npm test                          # builds the website and the extension, then t
 `tests/app.spec.ts` tries the few things that must never break, the way people use them:
 
 - In each language, a column and a row show their answer, and the sheet covers it.
-- A pull takes the sheet to the square under the finger, with and without elasticity.
+- A pull takes the sheet to the square under the finger, with no elasticity, half of it and all of it.
 - The eye hides the answer from eyes and from screen readers, and a touch on the answer shows it again.
 - The device remembers the elasticity and the painted colors.
 - The table opens without internet after one visit, in every language.

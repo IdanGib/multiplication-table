@@ -32,7 +32,7 @@
 
 @plugin "daisyui" {
   themes: false;
-  include: button, link, toggle;
+  include: button, link;
 }
 
 /* themes.ts sets primary (the column), secondary (the row), accent (the answer) and neutral (the ground), the content color
@@ -43,10 +43,8 @@
   --color-base-100: #ffffff; /* pages and the table */
   --color-base-200: color-mix(in oklab, var(--color-base-content) 5%, #ffffff); /* cards and settings rows */
   --color-base-300: color-mix(in oklab, var(--color-base-content) 15%, #ffffff); /* hairlines */
-  --radius-selector: 999px; /* the switch */
   --radius-field: 0.875rem; /* buttons */
   --radius-box: 1.125rem; /* cards, settings rows and framed pictures */
-  --size-selector: 0.25rem;
   --size-field: 0.25rem;
   --border: 1px;
   --depth: 0;
@@ -317,6 +315,78 @@
 
     body {
       overflow: clip;
+    }
+  }
+
+  /* The input itself takes the touches and the keys, unseen, and what shows moves with a spring (settings-page.ts):
+     the handle is at `--at`, from 0 to 1. The mark under the slider is its middle. */
+  .slider {
+    --grip: 44px; /* a place for a finger, with the handle in its middle */
+    --handle: 28px;
+    --end: calc((var(--grip) - var(--handle)) / 2);
+    position: relative;
+    height: var(--grip);
+    margin-inline: calc(-1 * var(--end));
+    background: linear-gradient(var(--color-base-content)) center bottom / 2px 5px no-repeat;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((var(--grip) - 12px) / 2);
+      inset-inline: var(--end);
+      border-radius: 6px;
+      background: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+    }
+
+    &::after {
+      inset-inline-end: auto;
+      width: calc(var(--at) * (100% - var(--grip)) + var(--handle) / 2);
+      background: var(--color-accent);
+    }
+
+    > span {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: var(--end);
+      inset-inline-start: calc(var(--at) * (100% - var(--grip)) + var(--end));
+      width: var(--handle);
+      height: var(--handle);
+      border: 2px solid var(--color-base-content);
+      border-radius: 50%;
+      background: var(--color-accent);
+      scale: var(--shape);
+    }
+
+    > input {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      cursor: grab;
+      appearance: none;
+
+      &:active {
+        cursor: grabbing;
+      }
+
+      &::-webkit-slider-thumb {
+        width: var(--grip);
+        height: var(--grip);
+        appearance: none;
+      }
+
+      &::-moz-range-thumb {
+        width: var(--grip);
+        height: var(--grip);
+        border: 0;
+      }
+    }
+
+    &:has(:focus-visible) > span {
+      outline: 3px solid var(--color-base-content);
+      outline-offset: 3px;
     }
   }
 
