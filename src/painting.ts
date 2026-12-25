@@ -126,10 +126,9 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     };
   };
 
-  /** The theme with the taken color on a part. */
-  const painted = (part: Part): Theme => ({ ...theme, id: "own", [part]: taken.color });
+  /** Colors a part with the taken drop, which makes a theme of the person's own. */
   const paint = (part: Part, place?: Place) => {
-    choose(painted(part), place);
+    choose({ ...theme, id: "own", [part]: taken.color }, place);
     saveSettings({ theme: "own", own });
     motion.splash(part);
   };
@@ -152,7 +151,6 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   const hold = (event: PointerEvent, drop: Drop) => {
     if (!event.isPrimary || event.button !== 0) return;
     land();
-    stopShowing();
     clearTimeout(refill);
     if (drop !== taken) sendBack(taken);
     take(drop);
@@ -192,29 +190,6 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     return button;
   }));
 
-  /** Until someone has painted, a drop shows how: it falls on the table and colors it for a moment. */
-  let steps: number[] = [];
-  const showHow = () => {
-    if (own || motion.still) return;
-    steps = [
-      window.setTimeout(() => {
-        const { left, top, width } = board.getBoundingClientRect();
-        fall(taken, { x: left + width * 0.42, y: top + width * 0.5 }, 200, place => {
-          show(painted("answer"), place);
-          motion.splash("answer");
-        });
-      }, 900),
-      window.setTimeout(stopShowing, 2100),
-    ];
-  };
-  const stopShowing = () => {
-    if (!steps.length) return;
-    steps.forEach(clearTimeout);
-    steps = [];
-    land(); // after a pause of the page, the drop can still be on its way
-    show(theme);
-  };
-
   const closed = spring("wave"); // 1 while the box is closed, with the drops inside
   closed.target = 1;
   motion.add([ownSize, closed, ...drops.flatMap(({ x, y, size }) => [x, y, size])], () => {
@@ -230,12 +205,10 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
 
   const update = () => {
     land();
-    stopShowing();
     app.toggleAttribute("data-painting", isOpen());
     box.inert = !isOpen();
     closed.target = isOpen() ? 0 : 1;
     onOpen(isOpen());
-    if (isOpen()) showHow();
   };
   window.addEventListener("hashchange", update);
   update();
