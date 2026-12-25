@@ -12,7 +12,6 @@
     "package:extension": "npm run build:extension && cd dist-extension && zip -qr ../multiplication-table-extension.zip ."
   },
   "devDependencies": {
-    "@fontsource-variable/fredoka": "5.3.1",
     "@tailwindcss/vite": "4.3.0",
     "bootstrap-icons": "1.13.2",
     "daisyui": "5.5.23",

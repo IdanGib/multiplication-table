@@ -29,6 +29,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table, and the round button that leads to it and back |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings and the person's own theme on the device, and applies the chosen theme |
+| `src/fonts/` | Fredoka, with the letters of the app's languages, and its license |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
 | `src/offline-worker.ts` | The service worker, published as `sw.js`: keeps a copy of the table on the device and asks the site for a newer one |
 | `src/offline.ts` | Starts the worker from `index.html`, and replaces an open table when a newer version has arrived |
@@ -85,7 +86,7 @@ To add a language:
 
 The build then makes its pages, its name on home screens, its link in the settings, its copy for offline use and its popup in the extension. It stops when a text is missing, and names the text. Two things may need more:
 
-- **Letters.** Fredoka has Latin and Hebrew letters. Another script, such as Cyrillic or Arabic, needs a font of its own, added in `src/styles.css`.
+- **Letters.** To stay small, `src/fonts/` has the letters of Hebrew and English only. A language with other Latin letters, such as é, needs a new `fredoka-latin.woff2`, and those letters in its `unicode-range` in `src/styles.css`. The file is cut out of the one in the npm package `@fontsource-variable/fredoka` 5.3.1, by `pyftsubset` of [fontTools](https://fonttools.readthedocs.io/en/latest/subset/): `pyftsubset fredoka-latin-wght-normal.woff2 --unicodes=<the unicode-range> --flavor=woff2 --output-file=fredoka-latin.woff2`. Another script, such as Cyrillic or Arabic, needs a font of its own.
 - **Pictures.** A language can have its own `og-extension.jpg` and `extension-preview.jpg` in its folder in `public/`. Until then it shows the English ones.
 
 Where the languages are:

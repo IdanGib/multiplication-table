@@ -23,6 +23,7 @@ export default defineConfig({
   // Relative asset URLs work on GitHub Pages (/multiplication-table/) and at any other path.
   base: "./",
   build: {
+    modulePreload: { polyfill: false }, // no page preloads a script
     rolldownOptions: {
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
