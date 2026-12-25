@@ -1,0 +1,10 @@
+[
+  { "id": "pink", "light": "#fe7bb3", "dark": "#530930" },
+  { "id": "red", "light": "#ff8780", "dark": "#58090d" },
+  { "id": "orange", "light": "#ff9e57", "dark": "#482100" },
+  { "id": "yellow", "light": "#ffd545", "dark": "#382c01" },
+  { "id": "green", "light": "#59d888", "dark": "#01381a" },
+  { "id": "sky", "light": "#4bcefd", "dark": "#013343" },
+  { "id": "blue", "light": "#84affe", "dark": "#0b2863" },
+  { "id": "purple", "light": "#c396fd", "dark": "#391a59" }
+]

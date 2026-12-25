@@ -2,7 +2,7 @@
 
 **[Open the web app](https://idangib.github.io/multiplication-table/)** ([in English](https://idangib.github.io/multiplication-table/en/)) · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
-An interactive multiplication table (לוח הכפל) for young readers. The answer is a sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and a settings page turns the elasticity on or off, changes the colors and the language, and shares the table.
+An interactive multiplication table (לוח הכפל) for young readers. The answer is a sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and children can paint the table in colors of their own, and a settings page turns the elasticity on or off, changes the language and shares the table.
 
 In Hebrew and English, with a page that follows the direction of the language around a board that always runs from left to right. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT) and, for Google Classroom, [Simple Icons](https://simpleicons.org/) (CC0), are bundled, so nothing loads from other sites.
 
@@ -16,16 +16,18 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/table.html` | The table's markup, shared by the page and the extension |
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
-| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles and the eye |
+| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles, the eye and the drops of paint |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
-| `src/themes.json`, `src/themes.ts` | The ready color themes, four colors each, and what a theme is |
+| `src/painting.html`, `src/painting.ts` | The paint box: the ready themes, the drops of paint, and how they color the table |
+| `src/themes.json`, `src/paints.json` | The ready color themes, four colors each, and the colors to paint with |
+| `src/themes.ts` | What a theme is, and every other color that comes from its four |
 | `src/languages/` | Every text: a file for each language, and the list of languages in `index.ts` |
 | `src/page-language.ts` | Reads the texts that the build put into the page, in the page's own language |
 | `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
 | `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
-| `src/settings.ts` | Remembers the settings on the device and applies the chosen theme |
+| `src/settings.ts` | Remembers the settings and the person's own theme on the device, and applies the chosen theme |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |
 | `src/offline-worker.ts` | The service worker, published as `sw.js`: keeps a copy of the table on the device and asks the site for a newer one |
 | `src/offline.ts` | Starts the worker from `index.html`, and replaces an open table when a newer version has arrived |
@@ -34,7 +36,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/`, with a popup in every language, and copies its icons from `branding/` |
 | `vite.languages.ts` | Makes `index.html`, `extension.html` and `manifest.webmanifest` in every language |
 | `vite.offline-list.ts` | Writes `offline.json`: the table's version, its page in every language and the files they need |
-| `vite.theme-limits.ts` | Stops either build when a color theme would be hard to read or has no name |
+| `vite.theme-limits.ts` | Stops either build when colors that people can choose or paint would be hard to read, or have no name |
 | `public/` | Favicons, home-screen and maskable icons, and the pictures for sharing: the Hebrew ones, and the English ones in `en/` |
 | `branding/` | Chrome extension, iOS and Android icons and store graphics ([branding/README.md](branding/README.md)) |
 | `.github/workflows/deploy.yml` | Builds and deploys to GitHub Pages on every push to `main` |
@@ -48,9 +50,11 @@ In Hebrew and English, with a page that follows the direction of the language ar
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. While it is hidden, every number leaves the table and only empty notebook squares stay, so pulling the sheet around never uncovers one. Screen readers don't say the numbers either.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. With the elasticity off, the springs have just enough damping not to bounce: everything keeps the speed it already has and lands softly, and nothing bulges or stretches. With it on, everything sets off just as fast, then bounces and wobbles like rubber. With reduced motion, everything moves at once and in whole cells.
-- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch, a circle for each color theme, in its row and answer colors, and a link for each language. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
+- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has the elasticity switch, the way to the colors, a link for each language and the share button. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
+- The colors open over the table (`#colors`), which moves down and fits the room that is left, with a whole equation on it so every color shows. On top is a circle for each ready theme, in its row and answer colors, and under them the drops of paint, each color in light and in dark. One drop is always taken, and with a mouse it is the pointer. A touch on the table paints the column, the row, the answer or the ground with it, and a drop can also be pulled there: the part shows the color at once, and letting go paints it. While someone paints, a touch picks no number. With the keyboard and screen readers, a button for each part paints it.
+- What someone paints becomes their own theme, with a circle beside the ready ones. Until they have painted, a drop shows how: it falls on the table and colors it for a moment.
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to the language's `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus. Phones and tablets leave Facebook and Classroom out: the Facebook app takes over every facebook.com address and shows its feed for this one, and Google shares to Classroom from a phone only through the share sheet.
-- Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the theme's text color. On the table its squares are the table's own, so every number sits in one.
+- Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the color of the text that lies on it. On the table its squares are the table's own, so every number sits in one.
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
 - When everything fits on the screen, nothing moves: the page has iOS's bounce turned off. On a screen too low for the table, the whole page scrolls as one.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
@@ -92,21 +96,23 @@ Where the languages are:
 
 ## Colors
 
-`src/themes.json` holds the ready themes. Each has an id and four colors: the column, the row, the answer, and the ground, which also colors all text. Its name for screen readers is in `src/languages/`.
+`src/themes.json` holds the ready themes. Each has an id and four colors: the column, the row, the answer and the ground, which is the panel behind the equation. `src/paints.json` holds the colors to paint with, each in a light and a dark shade. The names for screen readers are in `src/languages/`.
 
 - To change a color, edit it there.
-- To add or remove a theme, add or remove its line, and its name in `src/languages/`. The settings page follows.
+- To add or remove a theme or a paint, add or remove its line, and its name in `src/languages/`. The paint box follows. It has room for eight paints in a row.
 - To change the default, move its line to the top.
 
-A device can keep one more theme, the person's own. It has the same form, as `own` beside the other choices in `localStorage`, and the settings page shows it after the ready ones. `loadSettings` in `src/settings.ts` is the one place that joins them. When what is kept is old or broken, the default theme shows.
+A device can keep one more theme, the person's own. It has the same form, as `own` beside the other choices in `localStorage`. `loadSettings` in `src/settings.ts` is the one place that joins them. When what is kept is old or broken, the default theme shows.
 
-The build reads every theme and stops, with the reason, if one would be hard to read: the ground needs a contrast of at least 4.5 on the other three colors, and so does quiet text on a card (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
+Every other color comes from the four by one rule, `themeColors` in `src/themes.ts`. What lies on a color is its opposite: white on a dark one, and dark on a light one. The dark is the ground itself, or its dark shade when the ground is a light paint. A tile that is as light or as dark as the ground gets a line around it, and a white marker gets a thin one, so they always show.
+
+The build tries every ready theme, with every paint on its ground and on each part, and stops with the reason if one would be hard to read: text needs a contrast of at least 4.5, and big text and shapes at least 3 (`vite.theme-limits.ts`). Two things don't follow by themselves: `background_color` and `theme_color` in `manifest.webmanifest`, and the drawn icons and images in `public/` and `branding/`. They show the default theme.
 
 ## Design system
 
 The look is defined once, and the rest of the code only refers to it.
 
-- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground and all text. A theme gives the four values, and the `igtimetable` theme in `src/styles.css` makes every other color from the ground. The only colors outside the themes are those of the brands in `src/share.ts`, which stay the same in every theme.
+- **Color** is four roles: `--color-primary` for the column, `--color-secondary` for the row, `--color-accent` for the answer, and `--color-neutral` for the ground. A theme gives the four values. `src/themes.ts` adds the color of what lies on each of them (`-content`) and of text on white (`--color-base-content`), and the `igtimetable` theme in `src/styles.css` makes the grays from that. The only colors outside the themes are those of the brands in `src/share.ts`, which stay the same in every theme.
 - **Corners** are `--radius-field` for buttons and `--radius-box` for cards, settings rows and framed pictures.
 - **Type** is Fredoka in three weights: 400, 500 and 600. Pages use six text styles (`text-display`, `text-heading`, `text-subheading`, `text-lead`, `text-body`, `text-small`), each with its own line height and weight. The table sizes its text from its own box.
 - **Quiet things** have three levels: muted text is the text color at 70%, faint marks (the grid on the sheet, the hidden answer's tile, the round button) are at 15%, and the lines of the squared paper are at 7%. While the table's squares are empty, their lines are twice as strong: 15% around the sheet and 30% on it.

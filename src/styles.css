@@ -10,6 +10,8 @@
 @source "./main.ts";
 @source "./settings-page.html";
 @source "./settings-page.ts";
+@source "./painting.html";
+@source "./painting.ts";
 @source "./share.ts";
 
 @plugin "daisyui" {
@@ -17,19 +19,14 @@
   include: button, card, link, toggle;
 }
 
-/* themes.ts sets primary (the column), secondary (the row), accent (the answer) and neutral (the ground and all text).
-   Every other color is made from the ground here, so a theme is those four values and nothing else. */
+/* themes.ts sets primary (the column), secondary (the row), accent (the answer) and neutral (the ground), the content color
+   that is easy to read on each of them, and base-content, the dark color of text on white. The rest is made from that here. */
 @plugin "daisyui/theme" {
   name: "igtimetable";
   color-scheme: light;
   --color-base-100: #ffffff; /* pages and the table */
-  --color-base-200: color-mix(in oklab, var(--color-neutral) 5%, #ffffff); /* cards and settings rows */
-  --color-base-300: color-mix(in oklab, var(--color-neutral) 15%, #ffffff); /* hairlines */
-  --color-base-content: var(--color-neutral);
-  --color-primary-content: var(--color-neutral);
-  --color-secondary-content: var(--color-neutral);
-  --color-accent-content: var(--color-neutral);
-  --color-neutral-content: #ffffff;
+  --color-base-200: color-mix(in oklab, var(--color-base-content) 5%, #ffffff); /* cards and settings rows */
+  --color-base-300: color-mix(in oklab, var(--color-base-content) 15%, #ffffff); /* hairlines */
   --radius-selector: 999px; /* the switch */
   --radius-field: 0.875rem; /* buttons */
   --radius-box: 1.125rem; /* cards, settings rows and framed pictures */
@@ -104,8 +101,17 @@
   }
 
   .app {
+    --on-sheet: var(--color-accent-content); /* the sheet has the column's or the row's color while only one is picked */
     position: relative;
     container: app / size;
+
+    &[data-picked="column"] {
+      --on-sheet: var(--color-primary-content);
+    }
+
+    &[data-picked="row"] {
+      --on-sheet: var(--color-secondary-content);
+    }
   }
 
   /* The settings page covers the table, which keeps its size and its numbers underneath. */
@@ -243,6 +249,135 @@
     stroke: color-mix(in oklab, var(--color-primary) var(--tint), currentColor);
   }
 
+  /* The box is as high as its content while it is open. The drops fly out of it, over the table. */
+  .paint-box {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow-x: clip; /* a drop that swings past the side of a phone's screen never makes the page wider */
+    background-color: var(--color-base-100);
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: grid-template-rows 200ms ease-in-out;
+    }
+
+    &:target {
+      grid-template-rows: 1fr;
+    }
+
+    &:not(:target) {
+      overflow: clip;
+    }
+
+    > div {
+      min-height: 0;
+    }
+  }
+
+  /* Everything fits on the screen while someone paints, so a drop that swings below it shows no scrollbar. */
+  :root:has(#colors:target) {
+    overflow: hidden;
+  }
+
+  .theme {
+    --size: 1; /* the person's own grows in, and the others make room */
+    position: relative;
+    width: calc(36px * var(--size));
+    height: 36px;
+    margin-inline: calc(7px * var(--size));
+    border: 1px solid color-mix(in oklab, var(--color-base-content) 15%, transparent);
+    border-radius: 50%;
+    background-origin: border-box;
+    scale: var(--size);
+    appearance: none;
+    cursor: pointer;
+    forced-color-adjust: none;
+
+    /* A bigger place for a finger. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+    }
+
+    &:checked {
+      outline: 3px solid var(--color-base-content);
+      outline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline-width: 5px;
+    }
+
+    @media (forced-colors: active) {
+      outline-color: CanvasText;
+    }
+  }
+
+  .drops {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    max-width: 400px;
+    margin-inline: auto;
+    padding: 0 8px 6px;
+    touch-action: none;
+
+    /* A phone on its side has room for one row. */
+    @media (max-height: 500px) and (min-width: 560px) {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      max-width: 720px;
+    }
+  }
+
+  .drop {
+    position: relative;
+    padding: 3px 0 2px;
+    cursor: grab;
+    forced-color-adjust: none;
+
+    svg {
+      display: block;
+      width: min(80%, clamp(28px, 4dvh, 34px));
+      margin: auto;
+      overflow: visible;
+      pointer-events: none; /* a drop on its way never takes a touch that is for another one */
+    }
+
+    path {
+      fill: var(--paint);
+      stroke: color-mix(in oklab, var(--color-base-content) 15%, transparent);
+      paint-order: stroke;
+    }
+
+    &:has(:checked) {
+      z-index: 1;
+
+      path {
+        stroke: var(--edge);
+        stroke-width: 5;
+      }
+    }
+
+    &:has(:focus-visible) {
+      border-radius: var(--radius-field);
+      outline: 3px solid var(--color-base-content);
+    }
+  }
+
+  .app[data-painting] {
+    touch-action: none;
+    cursor: var(--pointer);
+
+    .panel,
+    .tile,
+    rect {
+      transition: background-color 150ms, fill 150ms;
+    }
+  }
+
   .title {
     /* A long name gets smaller text, so it stays beside the round button. A letter is about half as wide as its text is high. */
     --widest: calc((100cqw - 120px) / (var(--letters) * 0.5));
@@ -276,6 +411,7 @@
     width: calc(var(--tile) * 1.12);
     height: var(--tile);
     border-radius: calc(var(--tile) * 0.3);
+    box-shadow: 0 0 0 max(2px, var(--tile) * 0.055) var(--line);
   }
 
   #answer-tile {

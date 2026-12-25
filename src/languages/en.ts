@@ -36,6 +36,7 @@ export const en: Language = {
     elasticity: "Elasticity",
     elasticityHint: "The table stretches and bounces like rubber",
     colors: "Colors",
+    colorsHint: "Take a color and paint the table",
     language: "Language",
     share: "Share",
     shareHint: "Send the multiplication table to friends",
@@ -48,6 +49,30 @@ export const en: Language = {
     gold: "Light blue, blue and gold",
     forest: "Sage, sand and clay",
     own: "My colors",
+  },
+
+  painting: {
+    hint: "Take a color and paint the table",
+    themes: "Ready themes",
+    paints: "Colors",
+    light: "Light %paint%",
+    dark: "Dark %paint%",
+    parts: "What to paint",
+    column: "Paint the columns",
+    row: "Paint the rows",
+    answer: "Paint the answer",
+    ground: "Paint the background",
+  },
+
+  paints: {
+    pink: "pink",
+    red: "red",
+    orange: "orange",
+    yellow: "yellow",
+    green: "green",
+    sky: "sky blue",
+    blue: "blue",
+    purple: "purple",
   },
 
   share: {

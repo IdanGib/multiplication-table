@@ -49,15 +49,15 @@ const PAGES: Page[] = [
 /** A round icon over its name. A brand's sign is white on its color. */
 function face({ name, icon, brand, circle }: Look) {
   const [colors, style] = !brand ? ["bg-accent text-accent-content [&>svg]:size-5", ""]
-    : circle ? ["bg-neutral-content [&>svg]:size-full", `color: ${brand}`]
-    : ["text-neutral-content [&>svg]:size-6", `background-color: ${brand}`];
+    : circle ? ["bg-base-100 [&>svg]:size-full", `color: ${brand}`]
+    : ["text-base-100 [&>svg]:size-6", `background-color: ${brand}`];
   return `<span class="grid size-12 place-items-center rounded-full ${colors}" style="${style}">${icon}</span>${name}`;
 }
 
 /** One of the ways to share: a link to a page, or a button. */
 function choice<Tag extends "a" | "button">(tag: Tag, look: Look) {
   const element = document.createElement(tag);
-  element.className = "grid cursor-pointer justify-items-center gap-1 rounded-field text-small outline-offset-2 outline-neutral focus-visible:outline-3";
+  element.className = "grid cursor-pointer justify-items-center gap-1 rounded-field text-small outline-offset-2 outline-base-content focus-visible:outline-3";
   element.innerHTML = face(look);
   return element;
 }
