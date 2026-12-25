@@ -20,7 +20,7 @@ const SPRINGS = {
   pop: { stiffness: 420, damping: 17, pace: 40 }, // a marker or the answer appearing, or a drop getting bigger
   squash: { stiffness: 420, damping: 12, pace: 34 }, // an equation tile reacting to a new number, or the settings button to a press
   blink: { stiffness: 420, damping: 20, pace: 36 }, // the eyelids
-  spin: { stiffness: 150, damping: 16, pace: 17 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing
+  spin: { stiffness: 150, damping: 16, pace: 17 }, // the settings button's dots whirling into an arrow: a long sweep, then a small swing. Also paint that flows over a part
 };
 export const spring = (kind: keyof typeof SPRINGS) => {
   const { stiffness, damping, pace } = SPRINGS[kind];

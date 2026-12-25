@@ -78,7 +78,8 @@
   /* Squared paper under every screen and page, like a math notebook, in the text color of whatever it lies on. */
   .paper,
   .layout::before,
-  .panel::before {
+  .panel::before,
+  .panel::after {
     --line: color-mix(in oklab, currentColor 7%, transparent);
     background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-position: var(--paper-x, 0) var(--paper-y, 0);
@@ -92,7 +93,8 @@
 
   /* It runs under a phone's status bar and notch; the content stays clear of them. */
   .layout::before,
-  .panel::before {
+  .panel::before,
+  .panel::after {
     content: "";
     position: absolute;
     z-index: -1;
@@ -174,7 +176,8 @@
       --board: round(down, var(--fit), 11px);
 
       &::before,
-      .panel::before {
+      .panel::before,
+      .panel::after {
         background-position: round(var(--paper-x), 1px) round(var(--paper-y), 1px);
       }
     }
@@ -193,10 +196,21 @@
     border-radius: 0 0 36px 36px;
     background-color: var(--color-neutral);
 
-    &::before {
+    &::before,
+    &::after {
       bottom: 0;
       border-radius: inherit;
       background-color: inherit;
+    }
+
+    /* While paint flows over the ground, the old color stays around a circle that grows (flow.ts). */
+    &::after {
+      background-color: var(--old);
+      mask-image: radial-gradient(circle at calc(var(--cx) + env(safe-area-inset-left, 0px)) calc(var(--cy) + env(safe-area-inset-top, 0px)), transparent var(--r), black calc(var(--r) + 1px));
+    }
+
+    &:not([data-flowing])::after {
+      display: none;
     }
 
     @variant short {
@@ -209,7 +223,8 @@
       gap: 6.4cqh;
       border-radius: 0;
 
-      &::before {
+      &::before,
+      &::after {
         inset-inline-end: 0;
         bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
       }
@@ -367,7 +382,7 @@
     touch-action: none;
     cursor: var(--pointer);
 
-    .panel,
+    .panel:not([data-flowing]),
     .tile,
     rect {
       transition: background-color 150ms, fill 150ms;
