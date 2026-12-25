@@ -12,7 +12,7 @@ export function addFlow(app: HTMLElement, motion: Motion) {
   const find = <T extends Element = SVGElement>(selector: string) => app.querySelector<T>(selector)!;
   const drawing = find("#board svg"), gradient = find("#flow"), panel = find<HTMLElement>(".panel");
   const shapes = { column: find("#column-bar"), row: find("#row-bar"), answer: find("#sheet"), ground: panel };
-  const numbers = [...app.querySelectorAll<HTMLElement>("#cells button")];
+  const inks = [...app.querySelectorAll<HTMLElement>("#cells button, .title, .sign, .caption p, #eye, #settings-button")]; // what is written on the parts
 
   let shown: Theme | undefined;
   let flow: { far: number; draw: (radius: number) => void; end: () => void } | undefined;
@@ -48,28 +48,31 @@ export function addFlow(app: HTMLElement, motion: Motion) {
     if (part === "ground") panel.toggleAttribute("data-flowing", true);
     else shape.style.fill = "url(#flow)";
 
-    // A number that changes its color waits for the paint to reach it.
-    const colors = numbers.map(number => getComputedStyle(number).color);
+    // What is written there and changes its color waits for the paint to reach it.
+    const colors = inks.map(ink => getComputedStyle(ink).color);
     applyTheme(theme);
-    const waiting = numbers.map((number, index) => ({ number, color: colors[index] }))
-      .filter(({ number, color }) => getComputedStyle(number).color !== color)
-      .map(({ number, color }) => {
-        const { left, top, width, height } = number.getBoundingClientRect();
-        number.style.color = color;
-        return { number, distance: Math.hypot(left + width / 2 - x, top + height / 2 - y) };
+    const waiting = inks.map((ink, index) => ({ ink, color: colors[index] }))
+      .filter(({ ink, color }) => getComputedStyle(ink).color !== color)
+      .map(({ ink, color }) => {
+        const { left, top, width, height } = ink.getBoundingClientRect();
+        ink.style.cssText += `; color: ${color}; --color-neutral-content: ${color}; --color-neutral: ${old.ground}`; // the last two are the eye's
+        return { ink, distance: Math.hypot(left + width / 2 - x, top + height / 2 - y) };
       });
+    const reach = (ink: HTMLElement) => {
+      for (const name of ["color", "--color-neutral-content", "--color-neutral"]) ink.style.removeProperty(name);
+    };
 
     const edge = shape.getBoundingClientRect();
     flow = {
       far: Math.hypot(Math.max(x - edge.left, edge.right - x), Math.max(y - edge.top, edge.bottom - y)),
       draw: radius => {
         set("r", radius);
-        for (const { number, distance } of waiting) if (distance < radius) number.style.color = "";
+        for (const { ink, distance } of waiting) if (distance < radius) reach(ink);
       },
       end: () => {
         panel.removeAttribute("data-flowing");
         shape.style.fill = "";
-        for (const { number } of waiting) number.style.color = "";
+        for (const { ink } of waiting) reach(ink);
       },
     };
     flow.draw(DROP);
