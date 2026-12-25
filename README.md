@@ -16,7 +16,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/table.html` | The table's markup, shared by the page and the extension |
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
-| `src/motion.ts` | Draws everything that moves: the sheet, its markers, the equation tiles, the eye and the drops of paint |
+| `src/motion.ts` | The springs and the frames of everything that moves, and the table's own movement: the sheet, its markers, the equation tiles and the eye |
 | `src/grip.ts` | How a finger holds the sheet, from the press until it lets go |
 | `src/spring.ts`, `src/shapes.ts` | The spring behind each movement, and the shapes of the sheet and the eye |
 | `src/painting.html`, `src/painting.ts` | The paint box: the ready themes, the drops of paint, and how they color the table |
@@ -26,7 +26,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/languages/` | Every text: a file for each language, and the list of languages in `index.ts` |
 | `src/page-language.ts` | Reads the texts that the build put into the page, in the page's own language |
 | `src/fill.ts` | Puts the texts into HTML, and numbers into the texts |
-| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table |
+| `src/settings-page.html`, `src/settings-page.ts` | The settings page over the table, and the round button that leads to it and back |
 | `src/share.ts`, `src/google-classroom.svg` | The share button on the settings page: the link, the message and every way to share them, with the brands' colors |
 | `src/settings.ts` | Remembers the settings and the person's own theme on the device, and applies the chosen theme |
 | `src/page.ts` | Applies the chosen theme to `extension.html` and `privacy.html` |

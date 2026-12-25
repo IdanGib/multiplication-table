@@ -1,4 +1,4 @@
-import { clamp, headPath, lashesPath, lidsPath, shaftPath, sheetPath } from "./shapes";
+import { clamp, lashesPath, lidsPath, sheetPath } from "./shapes";
 import { Spring } from "./spring";
 import type { Part } from "./themes";
 
@@ -12,7 +12,7 @@ const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of j
 const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
 /** Sets an attribute only when its value is new. The browser would draw the element again for the same one too. */
-const set = (element: Element, name: string, value: string) => {
+export const set = (element: Element, name: string, value: string) => {
   if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 };
 
@@ -42,7 +42,7 @@ export function sizeOf(spring: Spring, lead: number) {
 }
 
 /**
- * Everything that moves: the sheet over the table, its markers, the equation tiles, the eye and the settings button.
+ * Moves the sheet over the table, its markers, the equation tiles and the eye, and whatever else is added to them.
  * Positions are in cells from the table's inner corner. Frames run only while something is moving.
  */
 export class Motion {
@@ -57,15 +57,13 @@ export class Motion {
   private readonly column = { at: spring("slide"), size: spring("pop") };
   private readonly row = { at: spring("slide"), size: spring("pop") };
   private readonly answerSize = spring("pop");
-  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash"), settings: spring("squash") };
+  private readonly squash = { column: spring("squash"), row: spring("squash"), answer: spring("squash") };
   private readonly lids = spring("blink");
   private readonly lift = spring("pop"); // 1 while a finger holds the answer, without elasticity
   private readonly emptied = spring("wave"); // 1 when the table's squares are empty
-  private readonly settingsIcon = spring("spin");
-  private readonly tuckedIn = spring("wave"); // 1 when the ways to share are inside their button
   private readonly springs = [
     ...Object.values(this.sheet), ...Object.values(this.bulge), ...Object.values(this.column), ...Object.values(this.row),
-    this.answerSize, this.lift, ...Object.values(this.squash), this.lids, this.emptied, this.settingsIcon, this.tuckedIn,
+    this.answerSize, this.lift, ...Object.values(this.squash), this.lids, this.emptied,
   ];
 
   private readonly parts = {
@@ -77,14 +75,10 @@ export class Motion {
     lids: element("lids"),
     lashes: element("lashes"),
     pupil: element("pupil"),
-    settingsIcon: element("settings-icon"),
-    shaft: element("shaft"),
-    head: element("head"),
-    squashed: {
+    tiles: {
       column: element<HTMLElement>("column-tile"),
       row: element<HTMLElement>("row-tile"),
       answer: element<HTMLElement>("answer-tile"),
-      settings: element<HTMLElement>("settings-button"),
     },
   };
 
@@ -95,7 +89,6 @@ export class Motion {
   private lastTime = 0;
   private numbersMoved = false;
   private numbersShown = 1;
-  private choices: HTMLElement[] = [];
   private readonly drawings: (() => void)[] = [];
 
   /** `numbers` are the table's products, row by row. */
@@ -147,22 +140,6 @@ export class Motion {
   letGo(columnSpeed: number, rowSpeed: number) {
     for (const spring of [this.sheet.right, this.column.at]) spring.velocity += columnSpeed;
     for (const spring of [this.sheet.bottom, this.row.at]) spring.velocity += rowSpeed;
-  }
-
-  /** Turns the settings button's dots into the arrow back to the table, or back into dots. */
-  turnSettingsIcon(toArrow: boolean) {
-    const target = toArrow ? 1 : 0;
-    if (this.settingsIcon.target === target) return;
-    this.settingsIcon.target = target;
-    this.squash.settings.velocity = 6;
-    this.wake();
-  }
-
-  /** Lets the ways to share pop out one after the other, or takes them back. */
-  popOut(choices: HTMLElement[], out: boolean) {
-    this.choices = choices;
-    this.tuckedIn.target = out ? 0 : 1;
-    this.wake();
   }
 
   /** Paint lands on a part, and it wobbles. */
@@ -245,13 +222,8 @@ export class Motion {
     this.drawSheet();
     this.drawMarkers();
     this.drawNumberSizes();
-    this.drawSettingsIcon();
-    this.drawChoices();
+    for (const part of ["column", "row", "answer"] as const) this.parts.tiles[part].style.scale = this.squashed(this.squash[part]);
     for (const draw of this.drawings) draw();
-    for (const name of ["column", "row", "answer", "settings"] as const) {
-      const amount = clamp(this.squash[name].position, -0.3, 0.3);
-      this.parts.squashed[name].style.scale = `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
-    }
   }
 
   private drawSheet() {
@@ -299,6 +271,12 @@ export class Motion {
     return this.elastic ? Math.min(0.4, Math.abs(velocity) * 0.016) : 0;
   }
 
+  /** The scale of what reacts to a touch or a new number: wider and lower when it is elastic, and otherwise just bigger. */
+  squashed(spring: Spring) {
+    const amount = clamp(spring.position, -0.3, 0.3);
+    return `${1 + amount} ${this.elastic ? 1 - amount : 1 + amount}`;
+  }
+
   private drawMarkers() {
     const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
     const size = (spring: Spring) => Math.max(0, spring.position);
@@ -321,21 +299,5 @@ export class Motion {
     set(parts.pupil, "transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
     set(parts.lids, "d", lidsPath(lids.position));
     set(parts.lashes, "d", lashesPath(lids.position));
-  }
-
-  /** The dots whirl three quarters of a turn, in the colors of the column and the row until they meet as an arrow. */
-  private drawSettingsIcon() {
-    const { parts, settingsIcon: { position: turned } } = this;
-    set(parts.shaft, "d", shaftPath(turned));
-    set(parts.head, "d", headPath(turned));
-    set(parts.settingsIcon, "transform", `rotate(${-270 * turned})`);
-    set(parts.settingsIcon, "stroke-width", String(5.2 - 2.6 * turned));
-    parts.settingsIcon.style.setProperty("--tint", `${clamp(4 * turned * (1 - turned), 0, 1) * 100}%`);
-  }
-
-  private drawChoices() {
-    this.choices.forEach((choice, index) => {
-      choice.style.scale = String(sizeOf(this.tuckedIn, 1 - 2 * index / (this.choices.length - 1)));
-    });
   }
 }
