@@ -7,7 +7,7 @@ export const he = {
   locale: "he_IL",
 
   app: {
-    name: "לוח הכפל", // also under the icon on a phone's home screen, which has room for about 12 letters
+    name: "לוח הכפל", // also the extension's, and under the icon on a phone's home screen, which has room for about 12 letters
     linkTitle: "לוח הכפל · Multiplication Table", // above a link to the table in a chat
     description: "לוח כפל אינטראקטיבי",
     addToChrome: "הוספה ל-Chrome",
@@ -93,9 +93,8 @@ export const he = {
     copiedStatus: "ההודעה והקישור הועתקו", // screen readers say it
   },
 
-  // In Chrome's list of extensions and in its store.
+  // Under the app's name in Chrome's list of extensions and in its store.
   extension: {
-    name: "לוח הכפל · Multiplication Table",
     description: "לוח כפל אינטראקטיבי: מושכים על הלוח, או בוחרים טור ושורה, ורואים את התוצאה.",
   },
 

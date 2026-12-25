@@ -89,7 +89,6 @@ export const en: Language = {
   },
 
   extension: {
-    name: "לוח הכפל · Multiplication Table",
     description: "An interactive multiplication table: pull across the table, or pick a column and a row, and see the answer.",
   },
 
