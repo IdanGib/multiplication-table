@@ -201,9 +201,9 @@ export class Motion {
   private step(seconds: number) {
     const { right, bottom } = this.sheet;
     // Pulling one way pinches the other sides in, like rubber; they wobble back afterwards.
-    const pinch = (across: Spring, along: Spring) => this.relate(0, clamp(-(across.velocity * 0.13 + along.velocity * 0.1), -4.5, 4.5));
-    this.bulge.x.target = pinch(bottom, right);
-    this.bulge.y.target = pinch(right, bottom);
+    const across = this.relate(0, 0.13), along = this.relate(0, 0.1);
+    this.bulge.x.target = clamp(-(bottom.velocity * across + right.velocity * along), -4.5, 4.5);
+    this.bulge.y.target = clamp(-(right.velocity * across + bottom.velocity * along), -4.5, 4.5);
     for (const spring of this.springs) spring.step(seconds, this.elasticity, this.held.includes(spring));
   }
 
@@ -221,8 +221,10 @@ export class Motion {
     const left = 10.3 + sheet.left.position * 10, top = 10.3 + sheet.top.position * 10;
     const right = Math.max(left, 9.7 + sheet.right.position * 10), bottom = Math.max(top, 9.7 + sheet.bottom.position * 10);
     const width = right - left, height = bottom - top;
-    const x = clamp(bulge.x.position * Math.min(1, height / 40), -width * 0.16, width * 0.16);
-    const y = clamp(bulge.y.position * Math.min(1, width / 40), -height * 0.16, height * 0.16);
+    // The sides bow by less than a square, so the numbers that ride along stay readable.
+    const farX = Math.min(8.5, width * 0.16), farY = Math.min(8.5, height * 0.16);
+    const x = clamp(bulge.x.position * Math.min(1, height / 40), -farX, farX);
+    const y = clamp(bulge.y.position * Math.min(1, width / 40), -farY, farY);
     // Sides that lie along the headers stay straight.
     set(this.parts.sheet, "d", sheetPath({ left, top, right, bottom },
       { left: sheet.left.position > 0.3 ? x : 0, top: sheet.top.position > 0.3 ? y : 0, right: x, bottom: y }));
@@ -258,7 +260,7 @@ export class Motion {
 
   /** How much something small stretches along the way it moves. */
   stretch(velocity: number) {
-    return this.relate(0, Math.min(0.4, Math.abs(velocity) * 0.016));
+    return Math.min(0.4, Math.abs(velocity) * this.relate(0, 0.016));
   }
 
   /** The scale of what reacts to a touch or a new number: just bigger without elasticity, and wider and lower with it. */
