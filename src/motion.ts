@@ -11,6 +11,11 @@ const STEP = 0.004; // seconds; small enough to keep the stiffest spring stable
 const LONGEST_FRAME = 0.034; // after a pause the motion slows down instead of jumping
 const element = <T extends Element = SVGGraphicsElement>(id: string) => document.querySelector<T>(`#${id}`)!;
 
+/** Sets an attribute only when its value is new. The browser would draw the element again for the same one too. */
+const set = (element: Element, name: string, value: string) => {
+  if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+};
+
 /** Every kind of movement. Less damping wobbles for longer. `pace` is the speed without elasticity. */
 const SPRINGS = {
   edge: { stiffness: 230, damping: 15, pace: 70 }, // a side of the sheet: one soft overshoot
@@ -257,7 +262,7 @@ export class Motion {
     const x = clamp(bulge.x.position * Math.min(1, height / 40), -width * 0.16, width * 0.16);
     const y = clamp(bulge.y.position * Math.min(1, width / 40), -height * 0.16, height * 0.16);
     // Sides that lie along the headers stay straight.
-    this.parts.sheet.setAttribute("d", sheetPath({ left, top, right, bottom },
+    set(this.parts.sheet, "d", sheetPath({ left, top, right, bottom },
       { left: sheet.left.position > 0.3 ? x : 0, top: sheet.top.position > 0.3 ? y : 0, right: x, bottom: y }));
     this.drawNumbers(x, y);
   }
@@ -298,12 +303,12 @@ export class Motion {
     const { column, row, answerSize, parts, sheet: { right, bottom } } = this;
     const size = (spring: Spring) => Math.max(0, spring.position);
     const along = this.stretch(column.at.velocity), down = this.stretch(row.at.velocity);
-    parts.columnMarker.setAttribute("transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
-    parts.rowMarker.setAttribute("transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
-    parts.answerMarker.setAttribute("transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position)})`);
+    set(parts.columnMarker, "transform", `translate(${10 + column.at.position * 10} 5) scale(${size(column.size) * (1 + along)} ${size(column.size) * (1 - along / 2)})`);
+    set(parts.rowMarker, "transform", `translate(5 ${10 + row.at.position * 10}) scale(${size(row.size) * (1 - down / 2)} ${size(row.size) * (1 + down)})`);
+    set(parts.answerMarker, "transform", `translate(${5 + right.position * 10} ${5 + bottom.position * 10}) scale(${size(answerSize) * (1 + 0.12 * this.lift.position)})`);
     const angle = Math.atan2(bottom.velocity, right.velocity) * 180 / Math.PI;
     const pulled = this.stretch(Math.hypot(right.velocity, bottom.velocity));
-    parts.answerDrop.setAttribute("transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);
+    set(parts.answerDrop, "transform", `rotate(${angle}) scale(${1 + pulled * 0.8} ${1 - pulled * 0.4})`);
   }
 
   private drawEye() {
@@ -313,18 +318,18 @@ export class Motion {
     const x = table.x + (0.5 + right.position) / 11 * table.width - eye.x - eye.width / 2;
     const y = table.y + (0.5 + bottom.position) / 11 * table.height - eye.y - eye.height / 2;
     const distance = Math.hypot(x, y) || 1;
-    parts.pupil.setAttribute("transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
-    parts.lids.setAttribute("d", lidsPath(lids.position));
-    parts.lashes.setAttribute("d", lashesPath(lids.position));
+    set(parts.pupil, "transform", answerSize.target ? `translate(${x / distance * 8} ${y / distance * 1.5})` : "");
+    set(parts.lids, "d", lidsPath(lids.position));
+    set(parts.lashes, "d", lashesPath(lids.position));
   }
 
   /** The dots whirl three quarters of a turn, in the colors of the column and the row until they meet as an arrow. */
   private drawSettingsIcon() {
     const { parts, settingsIcon: { position: turned } } = this;
-    parts.shaft.setAttribute("d", shaftPath(turned));
-    parts.head.setAttribute("d", headPath(turned));
-    parts.settingsIcon.setAttribute("transform", `rotate(${-270 * turned})`);
-    parts.settingsIcon.setAttribute("stroke-width", String(5.2 - 2.6 * turned));
+    set(parts.shaft, "d", shaftPath(turned));
+    set(parts.head, "d", headPath(turned));
+    set(parts.settingsIcon, "transform", `rotate(${-270 * turned})`);
+    set(parts.settingsIcon, "stroke-width", String(5.2 - 2.6 * turned));
     parts.settingsIcon.style.setProperty("--tint", `${clamp(4 * turned * (1 - turned), 0, 1) * 100}%`);
   }
 
