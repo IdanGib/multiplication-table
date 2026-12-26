@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { THEMES, themeStyle } from "./src/themes.ts";
 import { languages } from "./vite.languages.ts";
+import { licenses } from "./vite.licenses.ts";
 import { offlineList } from "./vite.offline-list.ts";
 import { themeLimits } from "./vite.theme-limits.ts";
 
@@ -19,6 +20,7 @@ export default defineConfig({
         .replace("%GROUND%", THEMES[0].ground),
     },
     offlineList(),
+    licenses(),
   ],
   // Relative asset URLs work on GitHub Pages (/multiplication-table/) and at any other path.
   base: "./",

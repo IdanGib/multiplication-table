@@ -10,7 +10,8 @@ export const en: Language = {
     name: "Multiplication Table",
     linkTitle: "Multiplication Table",
     description: "An interactive multiplication table",
-    addToChrome: "Add to Chrome",
+    addToChrome: "Add extension to Chrome",
+    about: "Privacy, accessibility and contact",
   },
 
   table: {
@@ -107,7 +108,6 @@ export const en: Language = {
     androidSteps: "In Chrome, tap ⋮, then “Install and create shortcut”, then “Install”.",
     extensionOnComputer: "The extension is for Chrome on a computer.",
     storePage: "See it in the store",
-    privacy: "Privacy policy",
     picture: "The extension's window: 7 × 8 = 56, with 8 rows of 7 marked on the table",
   },
 };
