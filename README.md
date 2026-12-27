@@ -1,10 +1,10 @@
 # multiplication-table
 
-**[Open the web app](https://idangib.github.io/multiplication-table/)** ([in English](https://idangib.github.io/multiplication-table/en/)) · **[Add to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
+**[Open the web app](https://idangib.github.io/multiplication-table/)** ([in English](https://idangib.github.io/multiplication-table/en/)) · **[Add extension to Chrome](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**
 
 An interactive multiplication table (לוח הכפל) for young readers. The answer is a sheet that you pull over the table: 7 × 8 covers 8 rows of 7 numbers, so children see where 56 comes from. The column, the row and the answer each have their own color. An eye button hides the answer for guessing, and children can paint the table in colors of their own, and a settings page sets the elasticity, changes the language and shares the table.
 
-In Hebrew and English, with a page that follows the direction of the language around a board that always runs from left to right. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT) and, for Google Classroom, [Simple Icons](https://simpleicons.org/) (CC0), are bundled, so nothing loads from other sites.
+In Hebrew and English, with a page that follows the direction of the language around a board that always runs from left to right. Vanilla TypeScript, styled with Tailwind CSS 4 + daisyUI 5 (`igtimetable` theme), built with Vite. No runtime dependencies. The font, [Fredoka](https://github.com/hafontia/Fredoka-One) (SIL Open Font License 1.1), and the share icons, from [Bootstrap Icons](https://icons.getbootstrap.com/) (MIT) and, for Google Classroom, [Simple Icons](https://simpleicons.org/) (CC0), are bundled, so nothing loads from other sites. The licenses that ask to come along with every copy are in `licenses.txt`, on the website and in the extension.
 
 ## Files
 
@@ -13,7 +13,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `index.html` | The web page around the table |
 | `extension.html` | Share page for the app and the Chrome extension, with its own preview image (`public/og-extension.jpg`) |
 | `manifest.webmanifest` | The app's name, icons and colors for home screens |
-| `privacy.html` | Privacy policy (Hebrew and English), at `/multiplication-table/privacy.html` |
+| `privacy.html` | Privacy policy, accessibility statement and contact (Hebrew and English), at `/multiplication-table/privacy.html` |
 | `src/table.html` | The table's markup, shared by the page and the extension |
 | `src/main.ts` | Builds the board and handles picking, pulling, clearing, hiding the answer and the texts |
 | `src/motion.ts` | The springs and the frames of everything that moves, and the table's own movement: the sheet, its markers, the equation tiles and the eye |
@@ -38,6 +38,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation), `start.html` and `start.ts` (open the popup in the right language) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/`, with a popup in every language, and copies its icons from `branding/` |
 | `vite.languages.ts` | Makes `index.html`, `extension.html` and `manifest.webmanifest` in every language |
+| `vite.licenses.ts` | Writes `licenses.txt` into both builds: the licenses of the code, the icons and the font in them |
 | `vite.offline-list.ts` | Writes `offline.json`: the table's version, its page in every language and the files they need |
 | `vite.theme-limits.ts` | Stops either build when colors that people can choose or paint would be hard to read, or have no name |
 | `public/` | Favicons, home-screen and maskable icons, and the pictures for sharing: the Hebrew ones, and the English ones in `en/` |
@@ -56,7 +57,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 - The eye button, or a tap on the answer itself, hides the answer and shows it again. While it is hidden, every number leaves the table and only empty notebook squares stay, so pulling the sheet around never uncovers one. Screen readers don't say the numbers either.
 - Every number is a button, so the keyboard and screen readers can do everything that pulling does.
 - All movement runs on damped springs and stops when they settle. Without elasticity the springs have just enough damping not to bounce: everything keeps the speed it already has and lands softly, and nothing bulges or stretches. With more of it everything stretches farther and wobbles longer, like rubber. With reduced motion, everything moves at once and in whole cells.
-- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has a slider for the elasticity, whose handle moves with the elasticity that it sets and is caught by anchors at 25, 50 and 75%, the way to the colors, a link for each language and the share button. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
+- The round button in the top corner, on the right in Hebrew and on the left in English, opens the settings page (`#settings`) and leads back from it: its two dots whirl and stretch into an arrow. The page has a slider for the elasticity, whose handle moves with the elasticity that it sets and is caught by anchors at 25, 50 and 75%, the way to the colors, a link for each language, the share button, and at the bottom a link to `privacy.html`. Only what someone chose is kept in `localStorage`. The rest follows the app's defaults: the elasticity's is in `src/settings.ts`, and the default theme is the first one in `src/themes.json`. The share and privacy pages use the chosen theme too.
 - The colors open over the table (`#colors`), which moves down and fits the room that is left, with a whole equation on it so every color shows. On top is a circle for each ready theme, in its row and answer colors, and under them the drops of paint, each color in light and in dark. One drop is always taken, and with a mouse it is the pointer. A touch on the table paints the column, the row, the answer or the ground with it, and a drop can also be pulled there. The part keeps its color until the drop is let go: then the drop falls, its color flows out from there over the whole part, and a new drop pops up in its place. Beside the table it goes back unused. While someone paints, a touch picks no number. With the keyboard and screen readers, a button for each part paints it.
 - What someone paints becomes their own theme, with a circle beside the ready ones.
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to the language's `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus. Phones and tablets leave Facebook and Classroom out: the Facebook app takes over every facebook.com address and shows its feed for this one, and Google shares to Classroom from a phone only through the share sheet.
@@ -170,7 +171,7 @@ npm run package:extension   # also zips it to multiplication-table-extension.zip
 
 ### Install
 
-**[Add to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**: one click, and it updates itself.
+**[Add the extension to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/%D7%9C%D7%95%D7%97-%D7%94%D7%9B%D7%A4%D7%9C-%C2%B7-multiplication/cncaeeidhndpaljaljjnoanholfgggcj)**: one click, and it updates itself.
 
 ### Install from GitHub (for testing)
 

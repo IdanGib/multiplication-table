@@ -10,7 +10,8 @@ export const he = {
     name: "לוח הכפל", // also the extension's, and under the icon on a phone's home screen, which has room for about 12 letters
     linkTitle: "לוח הכפל · Multiplication Table", // above a link to the table in a chat
     description: "לוח כפל אינטראקטיבי",
-    addToChrome: "הוספה ל-Chrome",
+    addToChrome: "הוספת התוסף ל-Chrome", // Google asks that it says that this is an extension
+    about: "פרטיות, נגישות ויצירת קשר", // the link to privacy.html
   },
 
   table: {
@@ -114,7 +115,6 @@ export const he = {
     androidSteps: "ב-Chrome לוחצים על ⋮ ואז על ״התקנה ויצירת קיצור דרך״ ועל ״התקנה״.",
     extensionOnComputer: "את התוסף מתקינים ב-Chrome במחשב.",
     storePage: "לדף התוסף בחנות",
-    privacy: "מדיניות פרטיות",
     picture: "חלון התוסף: 7 × 8 = 56, ועל הלוח מסומנות 8 שורות של 7",
   },
 };

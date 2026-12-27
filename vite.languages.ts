@@ -19,6 +19,9 @@ export const folderOf = (language: Language) => language === FIRST ? "" : `${lan
 /** The way from the pages of a language to the folder of the whole site. */
 const rootFrom = (language: Language) => language === FIRST ? "./" : "../";
 
+/** One page in Hebrew and English, for every language. */
+const privacyOf = (language: Language) => `privacy.html${language === FIRST ? "" : "#en"}`;
+
 /** Lets Vite build pages that aren't files, out of the page that each of them copies. */
 export function copies(pages: [copy: string, page: string][]): Pick<Plugin, "config" | "resolveId" | "load"> {
   const pageOf = new Map(pages.map(([copy, page]) => [resolve(copy), page]));
@@ -36,6 +39,7 @@ export function translate(html: string, language: Language, linkTo: (other: Lang
   const ofPage: PageLanguage = {
     ...texts,
     address: SITE + folderOf(language),
+    privacy: SITE + privacyOf(language),
     languages: LANGUAGES.map(other => ({ code: other.code, name: other.name, address: linkTo(other) })),
   };
   return fill(html, { ...language, page: { language: JSON.stringify(ofPage), ...page } });
@@ -51,8 +55,7 @@ function pageTexts(language: Language, end = "") {
     address: SITE + folder + end,
     /** A language without pictures of its own shows the English ones. */
     pictures: existsSync(`public/${folder}og-extension.jpg`) ? folder : folderOf(FALLBACK),
-    /** One page in Hebrew and English, for every language. */
-    privacy: `${root}privacy.html${language === FIRST ? "" : "#en"}`,
+    privacy: root + privacyOf(language),
     /** The same page in the other languages, for people and for search engines. */
     links: LANGUAGES.filter(other => other !== language)
       .map(other => `<a class="link" lang="${other.code}" hreflang="${other.code}" href="${root}${folderOf(other)}${end}">${other.name}</a>`).join(" "),

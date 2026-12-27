@@ -4,6 +4,7 @@ import { cpSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FALLBACK, findLanguage, LANGUAGES } from "./src/languages/index.ts";
 import { copies, translate } from "./vite.languages.ts";
+import { licenses } from "./vite.licenses.ts";
 import { themeLimits } from "./vite.theme-limits.ts";
 
 const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -17,6 +18,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     themeLimits(),
+    licenses(),
     {
       // A popup for each language, such as en/popup.html, and the names that manifest.json refers to. Chrome and its store
       // pick those by the browser's language.

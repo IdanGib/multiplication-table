@@ -4,6 +4,8 @@ import type { Language } from "./languages";
 export interface PageLanguage extends Omit<Language, "extension" | "extensionPage"> {
   /** The full address of the website in this language, for links that leave the page. */
   address: string;
+  /** The full address of privacy.html, at the part in this language. */
+  privacy: string;
   /** Every language, this one too, and the way to the table in it from this page. */
   languages: { code: string; name: string; address: string }[];
 }
