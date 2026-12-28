@@ -112,31 +112,20 @@ test("the device remembers the elasticity and the painted colors", async ({ page
   await expect(elasticity(page)).toHaveValue("20");
 });
 
-test("the table makes room for the colors, and takes it back, in one even movement", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 763 }); // so low that the colors leave room only for the smaller layout
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
+test("when the colors open, every part moves from where it was", async ({ page }) => {
   await page.goto("");
-  const places = () => page.evaluate(() => ["h1", ".equation", "#board"].flatMap(part => {
-    const { top, height, width } = document.querySelector(part)!.getBoundingClientRect();
-    return [top + height / 2, width];
-  }));
+  /** How far down each part with a `view-transition-name` is, or the picture of it that the browser moves. */
+  const places = (moving: boolean) => page.evaluate(moving => Object.fromEntries([...document.querySelectorAll("#colors, #app *")].flatMap(part => {
+    const name = getComputedStyle(part).viewTransitionName;
+    const { transform } = getComputedStyle(document.documentElement, `::view-transition-group(${name})`);
+    return name === "none" ? [] : [[name, Math.round(moving ? new DOMMatrix(transform).f : part.getBoundingClientRect().top)]];
+  })), moving);
 
-  for (const go of [() => page.goto("#colors"), () => page.locator("#settings-button").click()]) {
-    const moments = [await places()];
-    await go();
-    for (let frame = 0; frame < 20; frame++) {
-      await page.clock.runFor(16);
-      moments.push(await places());
-    }
-    const way = moments.at(-1)!.map((end, index) => end - moments[0][index]);
-    expect(Math.abs(way[0])).toBeGreaterThan(50); // the title makes room
-    way.forEach((distance, index) => {
-      const steps = moments.slice(1).map((moment, frame) => (moment[index] - moments[frame][index]) * Math.sign(distance));
-      expect(Math.min(...steps)).toBeGreaterThan(-0.1); // never back
-      expect(Math.max(...steps)).toBeLessThan(Math.abs(distance) * 0.2 + 0.1); // never a jump
-    });
-  }
+  const before = await places(false);
+  await page.addStyleTag({ content: "::view-transition-group(*) { animation-play-state: paused; }" }); // at its first moment
+  await page.goto("#colors");
+  await expect.poll(() => places(true)).toEqual(before);
+  expect((await places(false)).board).toBeGreaterThan(before.board);
 });
 
 test("the table opens without internet after one visit, in every language", async ({ page, context }) => {

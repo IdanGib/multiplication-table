@@ -1,16 +1,16 @@
 <!-- Leads to the settings page and back, so it stays over both. settings-page.ts keeps its link and label.
      The way back is to the right in languages written from right to left, and to the left in the others. -->
-<a id="settings-button" class="round-button text-neutral-content">
+<a id="settings-button" class="round-button text-neutral-content [view-transition-name:button]">
   <svg viewBox="-12 -12 24 24" class="ltr:-scale-x-100" aria-hidden="true">
     <g id="settings-icon" class="fill-none" stroke-linecap="round" stroke-linejoin="round"><path id="shaft" /><path id="head" /></g>
   </svg>
 </a>
 <div class="layout">
-  <section class="panel text-neutral-content">
-    <h1 class="title" style="--letters: %app.name.length%">%app.name%</h1>
+  <section class="panel text-neutral-content [view-transition-name:panel]">
+    <h1 class="title [view-transition-name:title]" style="--letters: %app.name.length%">%app.name%</h1>
     <div class="grid gap-[calc(var(--tile)*0.3)] short:my-auto wide:my-0" dir="ltr">
       <!-- The caption says the equation to screen readers. The answer tile is a bigger target for the eye button. -->
-      <div class="equation" aria-hidden="true">
+      <div class="equation [view-transition-name:equation]" aria-hidden="true">
         <span id="column-tile" class="tile bg-primary text-primary-content [--line:var(--primary-tile-line)]" data-text="column"></span>
         <span class="sign">×</span>
         <span id="row-tile" class="tile bg-secondary text-secondary-content [--line:var(--secondary-tile-line)]" data-text="row"></span>
@@ -18,8 +18,8 @@
         <span id="answer-tile" class="tile bg-accent text-accent-content transition-colors [--line:var(--accent-tile-line)] in-data-hidden:bg-neutral-content/15 in-data-hidden:text-(--question-mark)" data-text="answer"></span>
       </div>
       <div class="caption">
-        <p class="col-start-2 text-center leading-tight font-medium" role="status" dir="%direction%"><span id="spoken-equation" class="sr-only"></span> <span id="hint" class="block"></span></p>
-        <button id="eye" type="button" class="size-(--eye) cursor-pointer rounded-full outline-offset-4 outline-neutral-content focus-visible:outline-3">
+        <p class="[view-transition-name:hint] col-start-2 text-center leading-tight font-medium" role="status" dir="%direction%"><span id="spoken-equation" class="sr-only"></span> <span id="hint"></span></p>
+        <button id="eye" type="button" class="[view-transition-name:eye] size-(--eye) cursor-pointer rounded-full outline-offset-4 outline-neutral-content focus-visible:outline-3">
           <svg viewBox="-50 -50 100 100" class="fill-none stroke-neutral stroke-[7.5]" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <clipPath id="between-lids"><use href="#lids" /></clipPath>
             <circle r="50" class="fill-neutral-content stroke-none" />
@@ -32,7 +32,7 @@
     </div>
   </section>
   <div class="field">
-    <div id="board" class="board" dir="ltr" role="group" aria-label="%table.board%">
+    <div id="board" class="board [view-transition-name:board]" dir="ltr" role="group" aria-label="%table.board%">
       <svg viewBox="0 0 110 110" aria-hidden="true">
         <clipPath id="on-sheet"><use href="#sheet" /></clipPath>
         <radialGradient id="flow" gradientUnits="userSpaceOnUse"><stop offset="0.99" stop-color="var(--new)" /><stop offset="1" stop-color="var(--old)" /></radialGradient>

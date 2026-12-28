@@ -135,12 +135,11 @@
   #settings {
     position: absolute;
     inset: 0;
-    height: auto;
     grid-template-rows: auto minmax(0, 1fr);
     outline: none;
 
     @variant wide {
-      grid-template: minmax(0, 1fr) / 1fr 1.6fr;
+      grid-template: 100cqh / 1fr 1.6fr;
     }
   }
 
@@ -228,6 +227,11 @@
       display: none;
     }
 
+    /* Safari no longer draws a sticky part after a view transition moved it. */
+    :root:active-view-transition & {
+      position: relative;
+    }
+
     @variant short {
       justify-content: start;
       border-radius: 0 0 24px 24px;
@@ -288,10 +292,18 @@
     user-select: none;
     -webkit-touch-callout: none;
     forced-color-adjust: none; /* paint keeps its color, and the white under it */
+    view-transition-name: colors;
 
     &[inert] {
       height: 0;
       overflow: clip;
+    }
+
+    /* The drops still show while the box closes over them. Without any height it would have no picture. */
+    :root:active-view-transition &[inert] {
+      height: 1px;
+      margin-bottom: -1px;
+      overflow: visible;
     }
   }
 
@@ -598,4 +610,34 @@
       cursor: pointer;
     }
   }
+}
+
+/* When the paint box opens or closes, the page is laid out once, and the browser moves every part with a `view-transition-name`
+   from its old place and size to the new ones. The parts themselves move, not pictures of them, so their springs go on. */
+::view-transition-group(*) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-in-out;
+}
+
+::view-transition-group(colors) {
+  overflow: clip;
+  background-color: var(--color-base-100);
+}
+
+::view-transition-old(*) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(*) {
+  animation: none;
+}
+
+::view-transition-new(panel) {
+  height: 100%;
+}
+
+::view-transition-new(title) {
+  height: 100%;
+  object-fit: cover; /* its line stays as high when its letters get smaller */
 }
