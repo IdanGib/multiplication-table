@@ -81,9 +81,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   let taken = drops[0];
 
   const take = (drop: Drop) => {
-    taken.size.target = 0;
     taken = drop;
-    taken.size.target = 1;
     taken.element.querySelector("input")!.checked = true;
     // With a mouse, the pointer over the table is the drop.
     const pointer = `<svg xmlns="http://www.w3.org/2000/svg" width="26" height="36" viewBox="${DROP_VIEW}"><path d="${DROP}" fill="${drop.color}" stroke="${drop.edge}" stroke-width="2.5"/></svg>`;
@@ -105,8 +103,7 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
     return { x: left + width / 2 + x.position * paint.clientWidth, y: bottom + y.position * paint.clientWidth };
   };
   const sendBack = (drop: Drop) => {
-    drop.x.target = drop.y.target = 0;
-    drop.size.target = drop === taken ? 1 : 0;
+    drop.x.target = drop.y.target = drop.size.target = 0;
     motion.wake();
   };
 
@@ -173,7 +170,10 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   };
   for (const drop of drops) {
     drop.element.addEventListener("pointerdown", event => hold(event, drop));
-    drop.element.addEventListener("change", () => take(drop)); // with the keyboard
+    drop.element.addEventListener("change", () => { // with the keyboard
+      take(drop);
+      drop.size.velocity = 14; // it wobbles in its place, where a finger would lift it
+    });
   }
   const button = document.querySelector("#settings-button")!;
   app.addEventListener("pointerdown", event => {
