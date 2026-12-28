@@ -46,7 +46,7 @@ const cells = Array.from({ length: 11 * 11 }, (_, index) => {
 });
 document.querySelector("#cells")!.append(...cells.map(({ button }) => button));
 
-export const motion = new Motion(cells.filter(({ column, row }) => column && row)
+const motion = new Motion(cells.filter(({ column, row }) => column && row)
   .map(({ button, column, row }) => ({ text: button.firstElementChild as HTMLElement, column, row })));
 let selection: Selection = { column: null, row: null, hidden: false };
 const NO_PULL: Pull = { column: null, row: null, held: false };
