@@ -135,11 +135,12 @@
   #settings {
     position: absolute;
     inset: 0;
+    height: auto;
     grid-template-rows: auto minmax(0, 1fr);
     outline: none;
 
     @variant wide {
-      grid-template: 100cqh / 1fr 1.6fr;
+      grid-template: minmax(0, 1fr) / 1fr 1.6fr;
     }
   }
 
@@ -283,27 +284,14 @@
   .paint-box {
     position: relative;
     z-index: 2;
-    display: grid;
-    grid-template-rows: 0fr;
     background-color: var(--color-base-100);
     user-select: none;
     -webkit-touch-callout: none;
     forced-color-adjust: none; /* paint keeps its color, and the white under it */
 
-    @media (prefers-reduced-motion: no-preference) {
-      transition: grid-template-rows 200ms ease-in-out;
-    }
-
-    &:target {
-      grid-template-rows: 1fr;
-    }
-
-    &:not(:target) {
+    &[inert] {
+      height: 0;
       overflow: clip;
-    }
-
-    > div {
-      min-height: 0;
     }
   }
 

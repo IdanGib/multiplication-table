@@ -1,6 +1,7 @@
 // Painting the table like a coloring book: take a drop of paint and touch the part that gets its color, or pull the drop onto it.
 import { fill } from "./fill";
 import { addFlow, type Place } from "./flow";
+import { addGlide } from "./glide";
 import { spring, type Motion } from "./motion";
 import { language } from "./page-language";
 import template from "./painting.html?raw";
@@ -203,13 +204,22 @@ export function addPainting(app: HTMLElement, motion: Motion, { themes, theme }:
   });
   take(taken);
 
+  const glide = addGlide(box, app);
   const update = () => {
     land();
-    app.toggleAttribute("data-painting", isOpen());
-    box.inert = !isOpen();
     closed.target = isOpen() ? 0 : 1;
     onOpen(isOpen());
   };
-  window.addEventListener("hashchange", update);
+  const makeRoom = () => {
+    app.toggleAttribute("data-painting", isOpen());
+    box.inert = !isOpen();
+  };
+  window.addEventListener("hashchange", () => {
+    update();
+    if (box.inert !== isOpen()) return; // the settings opened or closed
+    if (motion.still) makeRoom();
+    else glide(makeRoom);
+  });
   update();
+  makeRoom();
 }
