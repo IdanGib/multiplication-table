@@ -6,8 +6,9 @@
 </head>
 <body class="flex h-[590px] w-[400px] flex-col bg-base-100 text-base-content">
   <!-- Chrome gives the body of popups its own font and text size. font-sans and text-body bring back the website's. -->
-  <main id="app" class="app grow font-sans text-body opacity-0"></main>
+  <main id="app" class="app grow font-sans text-body"></main>
   <script type="application/json" id="language">%page.language%</script>
-  <script type="module" src="/popup.ts"></script>
+  <!-- The build puts this page in a folder for each language, such as en/, and the way to the script starts there. -->
+  <script type="module" src="../../src/main.ts"></script>
 </body>
 </html>

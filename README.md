@@ -35,7 +35,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 | `src/offline-worker.ts` | The service worker, published as `sw.js`: keeps a copy of the table on the device and asks the site for a newer one |
 | `src/offline.ts` | Starts the worker from `index.html`, and replaces an open table when a newer version has arrived |
 | `src/styles.css` | The design tokens (the `igtimetable` theme and `@theme`), the table's three layouts and the list of files Tailwind scans |
-| `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `popup.ts` (opening animation), `start.html` and `start.ts` (open the popup in the right language) and `public/manifest.json` |
+| `extension/` | Chrome extension: `popup.html` (the table at 400 × 590 px), `start.html` and `start.ts` (open the popup in the right language) and `public/manifest.json` |
 | `vite.extension.config.ts` | Builds the extension into `dist-extension/`, with a popup in every language, and copies its icons from `branding/` |
 | `vite.languages.ts` | Makes `index.html`, `extension.html` and `manifest.webmanifest` in every language |
 | `vite.licenses.ts` | Writes `licenses.txt` into both builds: the licenses of the code, the icons and the font in them |
@@ -162,7 +162,7 @@ In the repository settings, set **Pages → Build and deployment → Source** to
 
 ## Chrome extension
 
-A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions. `extension/popup.ts` animates the content as the popup opens (about 0.7 s): the equation drops in while the cells ripple diagonally from the × corner. Reduced motion shows it at once.
+A Manifest V3 extension whose toolbar button opens the same table in a 400 × 590 px popup. It runs the same `src/main.ts`, works offline and asks for no permissions.
 
 ```bash
 npm run build:extension     # builds dist-extension/
