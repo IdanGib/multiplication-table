@@ -1,18 +1,19 @@
 @import "tailwindcss" source(none);
 
-/* Fredoka with the letters of the app's languages. README.md says how to add others. */
+/* Fredoka with the letters of the app's languages. README.md says how to add others.
+   Text waits for it (`block`), because text that changes its font moves. */
 @font-face {
-  font-family: "Fredoka Variable";
+  font-family: "Fredoka Hebrew";
   font-weight: 300 700;
-  font-display: swap;
+  font-display: block;
   src: url("./fonts/fredoka-hebrew.woff2") format("woff2");
-  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+  unicode-range: U+0020, U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
 }
 
 @font-face {
-  font-family: "Fredoka Variable";
+  font-family: "Fredoka Latin";
   font-weight: 300 700;
-  font-display: swap;
+  font-display: block;
   src: url("./fonts/fredoka-latin.woff2") format("woff2");
   unicode-range: U+0020-007E, U+00A0, U+00B7, U+00D7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
 }
@@ -59,7 +60,7 @@
   --font-weight-*: initial;
   --text-*: initial;
 
-  --font-sans: "Fredoka Variable", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Fredoka Latin", "Fredoka Hebrew", ui-rounded, system-ui, sans-serif;
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
@@ -80,6 +81,11 @@
   --text-body--line-height: 1.625;
   --text-small: 0.875rem;
   --text-small--line-height: calc(1.25 / 0.875);
+}
+
+/* Hebrew text takes its spaces from its own file too. From the other one they would come later, and move the words. */
+:lang(he) {
+  --font-sans: "Fredoka Hebrew", "Fredoka Latin", ui-rounded, system-ui, sans-serif;
 }
 
 /* The table fits its own box, not the window, so the page and the extension popup share these layouts:
