@@ -112,6 +112,31 @@ test("the device remembers the elasticity and the painted colors", async ({ page
   await expect(elasticity(page)).toHaveValue("20");
 });
 
+test("nothing moves while an iPhone's home screen app opens and the phone tells the page its sizes", async ({ page }) => {
+  const phone = await page.context().newCDPSession(page);
+  const tell = async (width: number, height: number, bottom: number) => {
+    await phone.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
+    await phone.send("Emulation.setSafeAreaInsetsOverride", { insets: { bottom } });
+  };
+  const places = () => page.locator(".panel, .title, .tile, #eye, .board").evaluateAll(parts => parts.map(part => {
+    const { top, bottom } = part.getBoundingClientRect();
+    return [top, bottom];
+  }));
+
+  // An iPhone 17e and an SE: the whole screen, then without the clock's area and the bottom bar's, in either order.
+  for (const [width, sizes] of [[390, [[844, 0], [797, 0], [844, 34], [797, 34]]], [375, [[667, 0], [647, 0]]]] as const) {
+    const [[screen]] = sizes;
+    await tell(width, screen, 0);
+    await page.goto("");
+    const first = await places();
+    for (const [height, bottom] of sizes) {
+      await tell(width, height, bottom);
+      await expect(page.locator("#app")).toHaveJSProperty("offsetHeight", height - bottom);
+      expect(await places()).toEqual(first);
+    }
+  }
+});
+
 test("the table opens without internet after one visit, in every language", async ({ page, context }) => {
   await page.goto("");
   await page.evaluate(async () => { await navigator.serviceWorker.ready; }); // the worker has saved the table

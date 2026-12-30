@@ -63,6 +63,7 @@ In Hebrew and English, with a page that follows the direction of the language ar
 - The share button on the settings page lets the ways to share pop out: WhatsApp, Facebook, X, Telegram, Threads, Google Classroom, email, copying, and the device's own share sheet where the browser has one. All of them share the link to the language's `extension.html` with a short message, except Facebook and Classroom, which take only a link. They are plain links to each service's share address, so no outside script runs and the extension still needs no permissions. The extension's popup leaves the share sheet out, because a popup closes as soon as it loses the focus. Phones and tablets leave Facebook and Classroom out: the Facebook app takes over every facebook.com address and shows its feed for this one, and Google shares to Classroom from a phone only through the share sheet.
 - Faint squared paper, like a math notebook, lies under every screen and page (`.paper` in `src/styles.css`), in the color of the text that lies on it. On the table its squares are the table's own, so every number sits in one.
 - The panel is a bar at the top edge of the screen, with a color of its own. iOS continues such a bar behind the clock when the app opens from the home screen, in every theme.
+- The panel's height comes from the screen's width, and room to spare stays below the table. An iPhone tells an app on its home screen late how high the page is, and whatever hangs from the bottom would move up while the app opens.
 - When everything fits on the screen, nothing moves: the page has iOS's bounce turned off. On a screen too low for the table, the whole page scrolls as one.
 - The table fits its own box: the equation above the table, the same but smaller in a short box, or side by side in a wide one.
 
@@ -150,6 +151,7 @@ npm test                          # builds the website and the extension, then t
 - A pull takes the sheet to the square under the finger, with no elasticity, half of it and all of it.
 - The eye hides the answer from eyes and from screen readers, and a touch on the answer shows it again.
 - The device remembers the elasticity and the painted colors.
+- Nothing moves while an iPhone's home screen app opens and the phone tells the page its sizes.
 - The table opens without internet after one visit, in every language.
 - The sheet moves as it always did. A clock that the test turns by hand gives the same frames on every computer, and the test compares them with the recordings in `tests/movement-*.txt`. After a change of the movement that is meant, `npm test -- --update-snapshots` records it anew, and the change shows in the pull request.
 - The extension, loaded as Chrome loads one, opens in the browser's language and remembers another one that was chosen.
