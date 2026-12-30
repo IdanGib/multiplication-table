@@ -158,24 +158,33 @@
     --fit: min(100cqw - 24px, 100cqh - 330px);
     --tile: min(16.6cqw, 10cqh, 88px);
     --eye: max(44px, var(--tile) * 0.74);
+    --gap: 20px; /* between the panel and the table */
     --margin: 26px; /* below the table, or beside it in a wide box */
+
+    /* The panel's height comes from the width, and is low enough to leave room to spare on every iPhone's home screen
+       app. That room stays below the table. The iPhone opens the app before it tells the page its height, so whatever
+       hangs from the bottom moves up a moment later. */
+    --panel: min(100cqw - 54px, 100cqh - var(--gap) - var(--board) - var(--margin));
 
     /* The paper's squares are the table's: every number sits in one. */
     --board: var(--fit);
     --square: calc(var(--board) / 11);
     --paper-x: calc((100cqw - var(--board)) / 2);
-    --paper-y: calc(100cqh - var(--margin));
+    --paper-y: calc(var(--panel) + var(--gap));
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    grid-template: var(--panel) auto / minmax(0, 1fr);
+    align-content: start;
     height: 100cqh;
     user-select: none;
 
     @variant short {
       --fit: min(100cqw - 24px, 100cqh - 212px);
       --tile: min(15cqw, 50px);
+      --gap: 12px;
       --margin: 14px;
+      --panel: min(100cqw - 96px, 100cqh - var(--gap) - var(--board) - var(--margin));
     }
 
     @variant wide {
@@ -564,11 +573,7 @@
     display: grid;
     place-items: center;
     overflow: clip; /* a sheet bouncing past the edge never adds a scrollbar */
-    padding: 20px 0 var(--margin);
-
-    @variant short {
-      padding: 12px 0 var(--margin);
-    }
+    padding: var(--gap) 0 var(--margin);
 
     @variant wide {
       padding: 0 var(--margin);
